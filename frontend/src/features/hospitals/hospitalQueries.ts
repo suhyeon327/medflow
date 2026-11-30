@@ -22,11 +22,13 @@ export const hospitalKeys = {
     ["hospitals", hospitalId, "doctors"] as const,
 };
 
+const HOSPITAL_LIST_PAGE_SIZE = 12;
+
 // 병원 목록 조회
 export function useHospitalsQuery(keyword: string, page = 0) {
   return useQuery({
     queryKey: hospitalKeys.list(keyword, page),
-    queryFn: () => getHospitals(keyword || undefined, page)
+    queryFn: () => getHospitals(keyword || undefined, page, HOSPITAL_LIST_PAGE_SIZE)
   });
 }
 

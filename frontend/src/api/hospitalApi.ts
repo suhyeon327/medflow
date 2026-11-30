@@ -13,13 +13,14 @@ import { apiClient } from "./apiClient";
 // 병원 목록 조회
 export function getHospitals(
   keyword?: string,
-  page = 0
+  page = 0,
+  size?: number   // 생략하면 백엔드 기본 페이지 크기 사용
 ): Promise<HospitalPage> {
   return apiClient<HospitalPage>(
     {
       url: "/api/v1/hospitals",
       method: "GET",
-      params: { keyword: keyword || undefined, page }
+      params: { keyword: keyword || undefined, page, size }
     },
     false
   );
