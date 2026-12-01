@@ -11,8 +11,6 @@ AI는 진단이나 처방을 하지 않습니다. 환자가 작성한 문진을 
 - `DOCTOR`: 승인 기반 가입, 프로필·진료 슬롯 관리, 담당 예약·환자·문진 분석 조회와 수동 진료 완료
 - `ADMIN`: 병원 관리, 의사 승인·반려, 사용자·예약 조회, 대시보드
 
-구현 완료/부분 구현/미구현 범위는 [REQUIREMENTS.md](REQUIREMENTS.md)에 구분되어 있습니다.
-
 ## 기술 스택
 
 | 영역 | 기술 |
@@ -33,13 +31,9 @@ flowchart LR
     B -->|"선택적"| G["Gemini API"]
 ```
 
-세부 요청 흐름, 프론트 구조, 컨테이너와 실제 배포 범위는 [ARCHITECTURE.md](ARCHITECTURE.md)를 참고하세요.
-
 ## 주요 도메인
 
 `User`를 인증 주체로 두고 `Patient`와 `Doctor` 프로필을 분리합니다. `Doctor`는 `Hospital`에 속하고 `DoctorSchedule`을 생성합니다. 환자는 슬롯을 `Reservation`으로 예약하며, 예약마다 최대 하나의 `Questionnaire`와 `QuestionnaireAnalysis`가 연결됩니다.
-
-관계와 DB 제약은 [ERD.md](ERD.md)에 정리되어 있습니다.
 
 ## 실행 방법
 
@@ -151,12 +145,3 @@ docker-compose.yml               Nginx, Backend, MySQL 선언
 - 문진 원문 저장과 AI 분석 트랜잭션을 분리해 외부 분석 실패가 원문을 되돌리지 않게 합니다.
 - 의사 승인, 슬롯 예약, 예약 취소·완료를 Entity 상태 전이로 제한합니다.
 - 현재 남은 핵심 과제는 동시 예약의 DB 보장, 운영 스키마 migration, 분석 재시도, 프론트 테스트입니다.
-
-## 상세 문서
-
-- [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — 프로젝트 목적, 원칙, 보안, 테스트 기준
-- [REQUIREMENTS.md](REQUIREMENTS.md) — 역할별 실제 구현 상태
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Backend/Frontend/DB/외부 서비스/배포 구조
-- [ERD.md](ERD.md) — Entity 관계, 컬럼, 제약, Enum
-- [API.md](API.md) — 실제 Controller 기준 API 명세
-- [ROADMAP.md](ROADMAP.md) — 완료 범위와 근거 기반 개선 과제
