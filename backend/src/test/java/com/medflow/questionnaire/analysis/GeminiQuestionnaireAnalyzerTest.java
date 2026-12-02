@@ -16,7 +16,7 @@ class GeminiQuestionnaireAnalyzerTest {
 
     private final GeminiQuestionnaireAnalyzer analyzer = new GeminiQuestionnaireAnalyzer(
             null,
-            new GeminiProperties("test-key", "gemini-test-model"),
+            new GeminiProperties("test-key", "gemini-test-model", 30000, 3),
             new ObjectMapper()
     );
 

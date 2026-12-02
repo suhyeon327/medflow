@@ -19,9 +19,18 @@ springdoc:
 gemini:
   api-key: ${GEMINI_API_KEY}
   model: ${GEMINI_MODEL}
+  timeout-millis: 30000   # 재시도를 포함한 Gemini 호출 제한 시간 (정상 호출 최대 약 5.6초 × 3회 + 재시도 대기 최대 6초). 시간 초과 후에도 남은 재시도 대기(최대 6초)는 더해질 수 있음
+  retry-attempts: 3   # 첫 호출을 포함한 총 시도 횟수 (타임아웃 안에 끝나도록 SDK 기본값 5회에서 줄임)
 
 ai:
   provider: ${AI_PROVIDER}
+
+questionnaire:
+  analysis:
+    executor:
+      core-pool-size: 1   # 분석 1건 약 1.5~2초(2026-12 측정 중앙값) → 일꾼 1명이 분당 약 30~40건 처리 가능 (Gemini 분당 한도 15건보다 많음)
+      max-pool-size: 1   # 대기열이 찼을 때 일꾼을 늘리면 Gemini 호출 한도 초과(429)만 늘어남
+      queue-capacity: 15   # Gemini 분당 한도(15건) × 허용 대기 시간 1분
 
 jwt:
   secret: ${JWT_SECRET}
