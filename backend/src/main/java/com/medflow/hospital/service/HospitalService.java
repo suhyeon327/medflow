@@ -77,13 +77,7 @@ public class HospitalService {
         ));
 
         // 병원 목록과 페이징 정보를 최종 응답 DTO로 변환
-        HospitalPageResponse result = HospitalPageResponse.from(responses);
-
-        return result;
-    }
-
-    private long toMillis(long nanos) {
-        return nanos / 1_000_000;
+        return HospitalPageResponse.from(responses);
     }
 
     // 병원 상세 정보 조회
