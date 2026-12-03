@@ -1,7 +1,7 @@
 @echo off
 title MedFlow Development
 
-cd /d C:\medflow-ai
+cd /d C:\medflow
 
 echo ========================================
 echo       MedFlow Development
@@ -9,7 +9,7 @@ echo ========================================
 echo.
 
 echo [1/3] Loading environment variables...
-call C:\medflow-ai\medflow-env.bat
+call C:\medflow\medflow-env.bat
 
 echo.
 echo [2/3] Starting MySQL...
@@ -52,9 +52,9 @@ echo.
 echo [3/3] Starting Backend and Frontend...
 echo.
 
-start "MedFlow Backend" cmd /k "cd /d C:\medflow-ai\backend && call gradlew.bat bootRun"
+start "MedFlow Backend" cmd /k "cd /d C:\medflow\backend && call gradlew.bat bootRun"
 
-start "MedFlow Frontend" cmd /k "cd /d C:\medflow-ai\frontend && npm run dev"
+start "MedFlow Frontend" cmd /k "cd /d C:\medflow\frontend && npm run dev"
 
 echo.
 echo ========================================
