@@ -1,6 +1,6 @@
 # AGENTS.md
 
-# MedFlow AI Development Guide
+# MedFlow Development Guide
 
 ## 목적
 
