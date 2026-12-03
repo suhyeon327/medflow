@@ -1,8 +1,8 @@
 package com.medflow.user.service;
 
 import com.medflow.common.exception.UserNotFoundException;
-import com.medflow.user.dto.AdminUserResponse;
-import com.medflow.user.dto.AdminUserPageResponse;
+import com.medflow.user.dto.response.AdminUserResponse;
+import com.medflow.user.dto.response.AdminUserPageResponse;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;

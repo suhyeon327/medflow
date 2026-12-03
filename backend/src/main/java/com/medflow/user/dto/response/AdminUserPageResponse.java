@@ -1,4 +1,4 @@
-package com.medflow.user.dto;
+package com.medflow.user.dto.response;
 
 import org.springframework.data.domain.Page;
 

@@ -1,8 +1,8 @@
 package com.medflow.user.controller;
 
 import com.medflow.common.response.ApiResponse;
-import com.medflow.user.dto.AdminUserResponse;
-import com.medflow.user.dto.AdminUserPageResponse;
+import com.medflow.user.dto.response.AdminUserResponse;
+import com.medflow.user.dto.response.AdminUserPageResponse;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
 import com.medflow.user.service.AdminUserService;

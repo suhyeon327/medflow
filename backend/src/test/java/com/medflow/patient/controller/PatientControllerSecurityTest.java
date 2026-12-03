@@ -7,7 +7,7 @@ import com.medflow.security.principal.UserPrincipalService;
 import com.medflow.common.exception.GlobalExceptionHandler;
 import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
-import com.medflow.patient.dto.PatientResponse;
+import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.entity.Gender;
 import com.medflow.patient.service.PatientService;
 import com.medflow.user.entity.User;

@@ -1,4 +1,4 @@
-package com.medflow.patient.dto;
+package com.medflow.patient.dto.response;
 
 import com.medflow.patient.entity.Gender;
 import com.medflow.patient.entity.Patient;

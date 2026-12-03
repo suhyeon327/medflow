@@ -1,4 +1,4 @@
-package com.medflow.patient.dto;
+package com.medflow.patient.dto.request;
 
 import com.medflow.patient.entity.Gender;
 import jakarta.validation.Validation;
@@ -9,14 +9,14 @@ import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class PatientRequestValidationTest {
+class PatientUpdateRequestValidationTest {
 
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @Test
     void 정상_환자_수정_요청은_Validation을_통과한다() {
         // given
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "홍길동", LocalDate.of(1999, 5, 20), Gender.MALE, "01012345678"
         );
 
@@ -30,7 +30,7 @@ class PatientRequestValidationTest {
     @Test
     void 필수값이_없으면_Validation에_실패한다() {
         // given
-        PatientRequest request = new PatientRequest(" ", null, null, " ");
+        PatientUpdateRequest request = new PatientUpdateRequest(" ", null, null, " ");
 
         // when
         var violations = validator.validate(request);
@@ -43,7 +43,7 @@ class PatientRequestValidationTest {
     @Test
     void 전화번호가_10자리_미만이면_Validation에_실패한다() {
         // given
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "홍길동", LocalDate.of(1999, 5, 20), Gender.MALE, "010123456"
         );
 
@@ -60,7 +60,7 @@ class PatientRequestValidationTest {
     @Test
     void 전화번호에_하이픈이_포함되면_Validation에_실패한다() {
         // given
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "홍길동", LocalDate.of(1999, 5, 20), Gender.MALE, "010-1234-5678"
         );
 
@@ -74,7 +74,7 @@ class PatientRequestValidationTest {
 
     @Test
     void 이름과_전화번호가_최대_길이면_Validation을_통과한다() {
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "가".repeat(50), LocalDate.of(1999, 5, 20), Gender.MALE, "01012345678"
         );
 
@@ -85,7 +85,7 @@ class PatientRequestValidationTest {
 
     @Test
     void 이름과_전화번호가_최대_길이를_초과하면_Validation에_실패한다() {
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "가".repeat(51), LocalDate.of(1999, 5, 20), Gender.MALE, "010123456789"
         );
 

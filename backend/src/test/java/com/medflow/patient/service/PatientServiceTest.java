@@ -2,8 +2,8 @@ package com.medflow.patient.service;
 
 import com.medflow.common.exception.ErrorCode;
 import com.medflow.common.exception.PatientNotFoundException;
-import com.medflow.patient.dto.PatientRequest;
-import com.medflow.patient.dto.PatientResponse;
+import com.medflow.patient.dto.request.PatientUpdateRequest;
+import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.entity.Gender;
 import com.medflow.patient.entity.Patient;
 import com.medflow.patient.repository.PatientRepository;
@@ -70,7 +70,7 @@ class PatientServiceTest {
                 Gender.MALE,
                 "01012345678"
         );
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "김환자",
                 LocalDate.of(2000, 1, 1),
                 Gender.FEMALE,
@@ -106,7 +106,7 @@ class PatientServiceTest {
     void 존재하지_않는_환자_프로필_수정은_실패한다() {
         // given
         Long userId = 999L;
-        PatientRequest request = new PatientRequest(
+        PatientUpdateRequest request = new PatientUpdateRequest(
                 "김환자", LocalDate.of(2000, 1, 1), Gender.FEMALE, "01087654321"
         );
         when(patientRepository.findByUserId(userId)).thenReturn(Optional.empty());

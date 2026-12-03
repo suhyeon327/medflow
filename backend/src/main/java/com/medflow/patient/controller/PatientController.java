@@ -2,8 +2,8 @@ package com.medflow.patient.controller;
 
 import com.medflow.security.principal.UserPrincipal;
 import com.medflow.common.response.ApiResponse;
-import com.medflow.patient.dto.PatientRequest;
-import com.medflow.patient.dto.PatientResponse;
+import com.medflow.patient.dto.request.PatientUpdateRequest;
+import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.service.PatientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ public class PatientController {
     @PutMapping("/profile")
     public ApiResponse<PatientResponse> updatePatientProfile(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
-            @Valid @RequestBody PatientRequest request
+            @Valid @RequestBody PatientUpdateRequest request
     ) {
         return ApiResponse.success(
                 patientService.updatePatientProfile(

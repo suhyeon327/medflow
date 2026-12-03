@@ -1,8 +1,8 @@
 package com.medflow.patient.service;
 
 import com.medflow.common.exception.PatientNotFoundException;
-import com.medflow.patient.dto.PatientRequest;
-import com.medflow.patient.dto.PatientResponse;
+import com.medflow.patient.dto.request.PatientUpdateRequest;
+import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.entity.Patient;
 import com.medflow.patient.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class PatientService {
     }
 
     // 환자 정보 수정
-    public PatientResponse updatePatientProfile(Long userId, PatientRequest request) {
+    public PatientResponse updatePatientProfile(Long userId, PatientUpdateRequest request) {
 
         Patient patient = patientRepository.findByUserId(userId)
                 .orElseThrow(PatientNotFoundException::new);

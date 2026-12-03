@@ -1,4 +1,4 @@
-package com.medflow.user.dto;
+package com.medflow.user.dto.response;
 
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
