@@ -1,5 +1,6 @@
 package com.medflow.security.config;
 
+import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.security.jwt.JwtAuthenticationFilter;
 import com.medflow.security.jwt.JwtTokenParser;
@@ -33,6 +34,7 @@ public class SecurityConfig {
     private final JwtTokenParser jwtTokenParser;
     private final UserPrincipalService userPrincipalService;
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
     // 보안 정책 정의
     @Bean
@@ -61,12 +63,16 @@ public class SecurityConfig {
                                 "/api/v1/doctors/{doctorId:\\d+}",
                                 "/api/v1/doctors/{doctorId}/available-schedules"
                         ).permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()   // 인증(로그인) 해야 접속 가능
                 )
 
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(   // 인증 실패 401
                                 authenticationEntryPoint
+                        )
+                        .accessDeniedHandler(   // 권한 부족 403
+                                accessDeniedHandler
                         )
                 )
 

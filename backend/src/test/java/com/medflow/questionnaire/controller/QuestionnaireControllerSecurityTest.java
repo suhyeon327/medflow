@@ -7,6 +7,7 @@ import com.medflow.security.principal.UserPrincipalService;
 import com.medflow.common.exception.BusinessException;
 import com.medflow.common.exception.ErrorCode;
 import com.medflow.common.exception.GlobalExceptionHandler;
+import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.questionnaire.dto.response.DoctorQuestionnaireAnalysisResponse;
 import com.medflow.questionnaire.dto.response.QuestionnaireAnalysisDetailResponse;
@@ -50,7 +51,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         DoctorQuestionnairesController.class,
         SecurityConfig.class,
         GlobalExceptionHandler.class,
-        CustomAuthenticationEntryPoint.class
+        CustomAuthenticationEntryPoint.class,
+        CustomAccessDeniedHandler.class
 })
 class QuestionnaireControllerSecurityTest {
 

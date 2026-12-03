@@ -4,6 +4,7 @@ import com.medflow.auth.service.AuthService;
 import com.medflow.common.exception.GlobalExceptionHandler;
 import com.medflow.common.exception.AuthForbiddenException;
 import com.medflow.security.config.SecurityConfig;
+import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.security.jwt.JwtTokenParser;
 import com.medflow.security.principal.UserPrincipal;
@@ -15,6 +16,7 @@ import com.medflow.user.entity.UserRole;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -38,14 +40,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest({AuthController.class, UserAccountController.class, AuthSecurityTest.RoleProtectedController.class})
+@WebMvcTest({AuthController.class, UserAccountController.class, AuthSecurityTest.RoleProtectedController.class, AuthSecurityTest.AdminWithoutPreAuthorizeController.class})
 @ContextConfiguration(classes = {
         AuthController.class,
         UserAccountController.class,
         AuthSecurityTest.RoleProtectedController.class,
+        AuthSecurityTest.AdminWithoutPreAuthorizeController.class,
         SecurityConfig.class,
         GlobalExceptionHandler.class,
-        CustomAuthenticationEntryPoint.class
+        CustomAuthenticationEntryPoint.class,
+        CustomAccessDeniedHandler.class
 })
 class AuthSecurityTest {
 
@@ -133,6 +137,24 @@ class AuthSecurityTest {
                 .andExpect(jsonPath("$.error.code").value("AUTH_006"));
     }
 
+    // @PreAuthorize가 빠진 관리자 API도 URL 단계 규칙으로 막히는지 확인
+    @ParameterizedTest
+    @EnumSource(value = UserRole.class, names = {"PATIENT", "DOCTOR"})
+    void adminUrlRejectsNonAdminEvenWithoutPreAuthorize(UserRole role) throws Exception {
+        mockMvc.perform(get("/api/v1/admin/test-without-pre-authorize")
+                        .with(user(userDetails(10L, role))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error.code").value("AUTH_006"));
+    }
+
+    @Test
+    void adminUrlAllowsAdminWithoutPreAuthorize() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/test-without-pre-authorize")
+                        .with(user(userDetails(10L, UserRole.ADMIN))))
+                .andExpect(status().isOk());
+    }
+
     private static Stream<Arguments> allowedRoleRequests() {
         return Stream.of(
                 Arguments.of("/test/security/patient", UserRole.PATIENT),
@@ -176,6 +198,17 @@ class AuthSecurityTest {
 
         @GetMapping("/admin")
         @PreAuthorize("hasRole('ADMIN')")
+        String admin() {
+            return "admin";
+        }
+    }
+
+    // @PreAuthorize를 일부러 붙이지 않은 테스트 전용 관리자 컨트롤러
+    @RestController
+    @RequestMapping("/api/v1/admin/test-without-pre-authorize")
+    static class AdminWithoutPreAuthorizeController {
+
+        @GetMapping
         String admin() {
             return "admin";
         }

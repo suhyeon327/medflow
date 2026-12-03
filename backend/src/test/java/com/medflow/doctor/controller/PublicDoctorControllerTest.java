@@ -1,6 +1,7 @@
 package com.medflow.doctor.controller;
 
 import com.medflow.security.config.SecurityConfig;
+import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.security.jwt.JwtTokenParser;
 import com.medflow.security.principal.UserPrincipalService;
@@ -41,6 +42,9 @@ class PublicDoctorControllerTest {
 
     @MockitoBean
     private CustomAuthenticationEntryPoint authenticationEntryPoint;
+
+    @MockitoBean
+    private CustomAccessDeniedHandler accessDeniedHandler;
 
     @Test
     void getDoctor_withoutAuthentication_returnsDoctor() throws Exception {

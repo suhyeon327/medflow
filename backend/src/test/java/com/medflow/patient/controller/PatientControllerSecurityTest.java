@@ -5,6 +5,7 @@ import com.medflow.security.jwt.JwtTokenParser;
 import com.medflow.security.principal.UserPrincipal;
 import com.medflow.security.principal.UserPrincipalService;
 import com.medflow.common.exception.GlobalExceptionHandler;
+import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.patient.dto.PatientResponse;
 import com.medflow.patient.entity.Gender;
@@ -39,7 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         PatientController.class,
         SecurityConfig.class,
         GlobalExceptionHandler.class,
-        CustomAuthenticationEntryPoint.class
+        CustomAuthenticationEntryPoint.class,
+        CustomAccessDeniedHandler.class
 })
 class PatientControllerSecurityTest {
 
