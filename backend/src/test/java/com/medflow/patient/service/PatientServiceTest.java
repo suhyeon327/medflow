@@ -24,16 +24,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class PatientServiceImplTest {
+class PatientServiceTest {
 
     @Mock
     private PatientRepository patientRepository;
 
-    private PatientServiceImpl patientService;
+    private PatientService patientService;
 
     @BeforeEach
     void setUp() {
-        patientService = new PatientServiceImpl(patientRepository);
+        patientService = new PatientService(patientRepository);
     }
 
     @Test
