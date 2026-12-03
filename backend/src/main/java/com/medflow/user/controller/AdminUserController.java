@@ -5,7 +5,7 @@ import com.medflow.user.dto.AdminUserResponse;
 import com.medflow.user.dto.AdminUserPageResponse;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
-import com.medflow.user.service.UserService;
+import com.medflow.user.service.AdminUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +23,7 @@ import org.springframework.data.domain.Sort;
 @RequestMapping("/api/v1/admin/users")
 public class AdminUserController {
 
-    private final UserService userService;
+    private final AdminUserService adminUserService;
 
     // 단일 회원 조회
     @GetMapping("/{userId}")
@@ -31,7 +31,7 @@ public class AdminUserController {
             @PathVariable Long userId
     ) {
         return ApiResponse.success(
-                userService.getUser(userId));
+                adminUserService.getUser(userId));
     }
 
     // 전체 회원 조회 및 필터링
@@ -42,6 +42,6 @@ public class AdminUserController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ApiResponse.success(
-                userService.getUsers(role, status, pageable));
+                adminUserService.getUsers(role, status, pageable));
     }
 }

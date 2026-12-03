@@ -11,7 +11,7 @@ import com.medflow.user.dto.AdminUserResponse;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
-import com.medflow.user.service.UserService;
+import com.medflow.user.service.AdminUserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -44,14 +44,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AdminUserControllerTest {
 
     @Autowired MockMvc mockMvc;
-    @MockitoBean UserService userService;
+    @MockitoBean AdminUserService adminUserService;
     @MockitoBean JwtTokenParser jwtTokenParser;
     @MockitoBean UserPrincipalService userPrincipalService;
 
     @Test
     void 관리자는_사용자_단건을_조회할_수_있다() throws Exception {
         // given
-        when(userService.getUser(10L)).thenReturn(userResponse());
+        when(adminUserService.getUser(10L)).thenReturn(userResponse());
 
         // when & then
         mockMvc.perform(get("/api/v1/admin/users/{userId}", 10L)
@@ -60,13 +60,13 @@ class AdminUserControllerTest {
                 .andExpect(jsonPath("$.data.userId").value(10L))
                 .andExpect(jsonPath("$.data.email").value("patient@test.com"));
 
-        verify(userService).getUser(10L);
+        verify(adminUserService).getUser(10L);
     }
 
     @Test
     void 관리자는_역할과_상태로_사용자를_페이징_조회할_수_있다() throws Exception {
         // given
-        when(userService.getUsers(eq(UserRole.PATIENT), eq(UserStatus.ACTIVE), any(Pageable.class)))
+        when(adminUserService.getUsers(eq(UserRole.PATIENT), eq(UserStatus.ACTIVE), any(Pageable.class)))
                 .thenReturn(new AdminUserPageResponse(List.of(userResponse()), 1, 5, 6, 2));
 
         // when & then
@@ -81,7 +81,7 @@ class AdminUserControllerTest {
                 .andExpect(jsonPath("$.data.size").value(5))
                 .andExpect(jsonPath("$.data.totalElements").value(6));
 
-        verify(userService).getUsers(
+        verify(adminUserService).getUsers(
                 eq(UserRole.PATIENT),
                 eq(UserStatus.ACTIVE),
                 org.mockito.ArgumentMatchers.argThat(pageable ->

@@ -17,7 +17,7 @@ import org.springframework.data.domain.Pageable;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserService {
+public class AdminUserService {
 
     private final UserRepository userRepository;
 

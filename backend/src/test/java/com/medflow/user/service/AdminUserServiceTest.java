@@ -24,10 +24,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class UserServiceTest {
+class AdminUserServiceTest {
 
     @Mock UserRepository userRepository;
-    @InjectMocks UserService userService;
+    @InjectMocks AdminUserService adminUserService;
 
     @Test
     void 관리자가_사용자_단건을_조회한다() {
@@ -37,7 +37,7 @@ class UserServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
         // when
-        var response = userService.getUser(1L);
+        var response = adminUserService.getUser(1L);
 
         // then
         assertThat(response.userId()).isEqualTo(1L);
@@ -52,7 +52,7 @@ class UserServiceTest {
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
         // when & then
-        assertThatThrownBy(() -> userService.getUser(999L))
+        assertThatThrownBy(() -> adminUserService.getUser(999L))
                 .isInstanceOf(UserNotFoundException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.USER_NOT_FOUND);
@@ -68,7 +68,7 @@ class UserServiceTest {
         )).thenReturn(new PageImpl<>(List.of(user), pageable, 1));
 
         // when
-        var response = userService.getUsers(UserRole.PATIENT, UserStatus.ACTIVE, pageable);
+        var response = adminUserService.getUsers(UserRole.PATIENT, UserStatus.ACTIVE, pageable);
 
         // then
         assertThat(response.content()).hasSize(1);
@@ -86,7 +86,7 @@ class UserServiceTest {
         when(userRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(), pageable, 0));
 
         // when
-        var response = userService.getUsers(null, null, pageable);
+        var response = adminUserService.getUsers(null, null, pageable);
 
         // then
         assertThat(response.content()).isEmpty();
@@ -101,7 +101,7 @@ class UserServiceTest {
                 .thenReturn(new PageImpl<>(List.of(), pageable, 0));
 
         // when
-        userService.getUsers(UserRole.DOCTOR, null, pageable);
+        adminUserService.getUsers(UserRole.DOCTOR, null, pageable);
 
         // then
         verify(userRepository).findAllByRole(UserRole.DOCTOR, pageable);
@@ -115,7 +115,7 @@ class UserServiceTest {
                 .thenReturn(new PageImpl<>(List.of(), pageable, 0));
 
         // when
-        userService.getUsers(null, UserStatus.WITHDRAWN, pageable);
+        adminUserService.getUsers(null, UserStatus.WITHDRAWN, pageable);
 
         // then
         verify(userRepository).findAllByStatus(UserStatus.WITHDRAWN, pageable);
@@ -132,7 +132,7 @@ class UserServiceTest {
         when(userRepository.findAll(pageable)).thenReturn(new PageImpl<>(users, pageable, 5));
 
         // when
-        var response = userService.getUsers(null, null, pageable);
+        var response = adminUserService.getUsers(null, null, pageable);
 
         // then
         assertThat(response.page()).isEqualTo(1);
