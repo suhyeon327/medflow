@@ -36,7 +36,7 @@ export function logout(refreshToken: string): Promise<void> {
 
 export function withdraw(request: WithdrawRequest): Promise<WithdrawResponse> {
   return apiClient<WithdrawResponse>({
-    url: "/api/v1/auth/withdraw",
+    url: "/api/v1/users/me",
     method: "DELETE",
     data: request,
   });

@@ -66,12 +66,26 @@ class AuthSecurityTest {
 
     @Test
     void protectedApiRejectsUnauthenticatedUser() throws Exception {
-        mockMvc.perform(delete("/api/v1/auth/withdraw")
+        mockMvc.perform(delete("/api/v1/users/me")
                         .contentType("application/json")
                         .content("{\"password\":\"password123!\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.error.code").value("AUTH_007"));
+    }
+
+    @Test
+    void authenticatedUserCanWithdraw() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/me")
+                        .with(user(userDetails(1L, UserRole.PATIENT)))
+                        .contentType("application/json")
+                        .content("{\"password\":\"password123!\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(userAccountService).withdraw(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.argThat(
+                request -> request.password().equals("password123!")
+        ));
     }
 
     @Test
