@@ -189,7 +189,8 @@ class AdminHospitalServiceTest {
     }
 
     private Hospital hospital(Long id, String name, HospitalStatus status) {
-        Hospital hospital = new Hospital(name, "서울시 강남구", "서울", "02-1234-5678", status);
+        Hospital hospital = Hospital.create(name, "서울시 강남구", "서울", "02-1234-5678");
+        ReflectionTestUtils.setField(hospital, "status", status);
         ReflectionTestUtils.setField(hospital, "id", id);
         return hospital;
     }

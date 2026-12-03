@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -98,8 +99,8 @@ class HospitalRepositoryTest {
     }
 
     private Hospital save(String name, String address, String region, HospitalStatus status) {
-        return hospitalRepository.saveAndFlush(
-                new Hospital(name, address, region, "02-1234-5678", status)
-        );
+        Hospital hospital = Hospital.create(name, address, region, "02-1234-5678");
+        ReflectionTestUtils.setField(hospital, "status", status);
+        return hospitalRepository.saveAndFlush(hospital);
     }
 }

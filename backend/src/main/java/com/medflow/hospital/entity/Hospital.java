@@ -2,13 +2,14 @@ package com.medflow.hospital.entity;
 
 import com.medflow.common.entity.BaseEntity;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
 @Table(name = "hospitals")
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Hospital extends BaseEntity {
 
     @Id
@@ -31,7 +32,7 @@ public class Hospital extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private HospitalStatus status;
 
-    public Hospital(
+    private Hospital(
             String name,
             String address,
             String region,

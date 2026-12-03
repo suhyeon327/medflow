@@ -4,6 +4,7 @@ import com.medflow.common.entity.BaseEntity;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserStatus;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -12,7 +13,7 @@ import java.time.LocalDate;
 @Entity
 @Getter
 @Table(name = "patient")
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Patient extends BaseEntity {
 
     @Id
@@ -40,7 +41,7 @@ public class Patient extends BaseEntity {
     @Column(name = "phone",nullable = false, length = 11)
     private String phone;
 
-    public Patient(
+    private Patient(
             User user,
             String name,
             LocalDate birth,
