@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   approveDoctor,
   createDoctorSchedules,
+  deleteDoctorSchedule,
   getAdminDoctor,
   getAdminDoctors,
   getDoctor,
@@ -52,6 +53,15 @@ export function useCreateDoctorSchedulesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createDoctorSchedules,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["doctor", "schedules"] }),
+  });
+}
+
+export function useDeleteDoctorScheduleMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteDoctorSchedule,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["doctor", "schedules"] }),
   });

@@ -21,6 +21,11 @@ export interface DoctorProfileUpdateRequest {
   specialty: string;
 }
 
+export interface DoctorScheduleDeleteResponse {
+  scheduleId: number;
+  message: string;
+}
+
 export interface DoctorSchedule {
   scheduleId: number;
   date: string;

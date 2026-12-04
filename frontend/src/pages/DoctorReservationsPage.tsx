@@ -4,6 +4,7 @@ import { getApiErrorMessage } from "../api/apiError";
 import { QueryError } from "../components/QueryError";
 import {
   useCreateDoctorSchedulesMutation,
+  useDeleteDoctorScheduleMutation,
   useOwnDoctorSchedulesQuery,
 } from "../features/doctors/doctorQueries";
 import {
@@ -42,6 +43,7 @@ export function DoctorReservationsPage() {
   const schedulesQuery = useOwnDoctorSchedulesQuery(date);
   const createMutation = useCreateDoctorSchedulesMutation();
   const completionMutation = useUpdateDoctorReservationStatusMutation();
+  const deleteMutation = useDeleteDoctorScheduleMutation();
   const reservations =
     reservationsQuery.data?.content.filter(
       (item) =>
@@ -63,6 +65,12 @@ export function DoctorReservationsPage() {
     const next = new Date(`${date}T00:00:00`);
     next.setDate(next.getDate() + days);
     setDate(getLocalDateString(next));
+  };
+
+  // 예약이 없는 진료 시간만 삭제 (예약 여부는 서버에서 다시 검증)
+  const deleteSchedule = (scheduleId: number) => {
+    if (!window.confirm("이 진료 시간을 삭제할까요?")) return;
+    deleteMutation.mutate(scheduleId);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -235,6 +243,11 @@ export function DoctorReservationsPage() {
             {getApiErrorMessage(completionMutation.error)}
           </p>
         )}
+        {deleteMutation.isError && (
+          <p role="alert" className="mb-4 text-sm text-red-700">
+            {getApiErrorMessage(deleteMutation.error)}
+          </p>
+        )}
         {reservationsQuery.isSuccess &&
           schedulesQuery.isSuccess &&
           scheduleRows.length === 0 && (
@@ -305,7 +318,17 @@ export function DoctorReservationsPage() {
                           )}
                         </div>
                       ) : (
-                        "-"
+                        <button
+                          type="button"
+                          disabled={deleteMutation.isPending}
+                          onClick={() => deleteSchedule(schedule.scheduleId)}
+                          className="rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          {deleteMutation.isPending &&
+                          deleteMutation.variables === schedule.scheduleId
+                            ? "삭제 중..."
+                            : "삭제"}
+                        </button>
                       )}
                     </td>
                   </tr>

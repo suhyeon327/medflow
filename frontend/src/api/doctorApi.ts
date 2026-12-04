@@ -6,6 +6,7 @@ import type {
   DoctorProfileUpdateRequest,
   DoctorSchedule,
   DoctorScheduleCreateRequest,
+  DoctorScheduleDeleteResponse,
   PublicDoctor,
 } from "../types/doctor";
 import { apiClient } from "./apiClient";
@@ -51,6 +52,16 @@ export function createDoctorSchedules(
     url: "/api/v1/doctors/schedules",
     method: "POST",
     data: request,
+  });
+}
+
+// 예약 가능한 본인 진료 스케줄 삭제
+export function deleteDoctorSchedule(
+  scheduleId: number,
+): Promise<DoctorScheduleDeleteResponse> {
+  return apiClient<DoctorScheduleDeleteResponse>({
+    url: `/api/v1/doctors/schedules/${scheduleId}`,
+    method: "DELETE",
   });
 }
 
