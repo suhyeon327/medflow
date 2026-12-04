@@ -5,9 +5,11 @@ import com.medflow.common.exception.ErrorCode;
 import com.medflow.doctor.dto.request.DoctorScheduleCreateRequest;
 import com.medflow.doctor.dto.request.DoctorUpdateRequest;
 import com.medflow.doctor.dto.response.DoctorProfileResponse;
+import com.medflow.doctor.dto.response.DoctorScheduleDeleteResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleResponse;
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.entity.DoctorSchedule;
+import com.medflow.doctor.entity.DoctorScheduleStatus;
 import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.doctor.repository.DoctorRepository;
 import com.medflow.doctor.repository.DoctorScheduleRepository;
@@ -115,13 +117,25 @@ public class DoctorService {
         Doctor doctor = getDoctorByUserId(userId);
 
         List<DoctorSchedule> schedules = date == null
-                ? doctorScheduleRepository.findByDoctorId(doctor.getId())
-                : doctorScheduleRepository.findByDoctorIdAndDate(doctor.getId(), date);
+                ? doctorScheduleRepository.findByDoctorIdAndStatusNot(
+                        doctor.getId(), DoctorScheduleStatus.DELETED)
+                : doctorScheduleRepository.findByDoctorIdAndDateAndStatusNot(
+                        doctor.getId(), date, DoctorScheduleStatus.DELETED);
 
         return schedules
                 .stream()
                 .map(DoctorScheduleResponse::from)
                 .toList();
+    }
+
+    // 진료 스케줄 삭제 (예약 가능한 본인 스케줄만)
+    public DoctorScheduleDeleteResponse deleteDoctorSchedule(Long userId, Long scheduleId) {
+        DoctorSchedule schedule = doctorScheduleRepository.findOwnScheduleForUpdate(scheduleId, userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.SCHEDULE_NOT_FOUND));
+
+        schedule.delete();
+
+        return DoctorScheduleDeleteResponse.from(schedule);
     }
 
     private Doctor getDoctorByUserId(Long userId) {

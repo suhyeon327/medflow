@@ -1,6 +1,7 @@
 package com.medflow.doctor.controller;
 
 import com.medflow.doctor.dto.request.DoctorScheduleCreateRequest;
+import com.medflow.doctor.dto.response.DoctorScheduleDeleteResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleResponse;
 import com.medflow.doctor.service.DoctorService;
 import com.medflow.security.principal.UserPrincipal;
@@ -45,5 +46,21 @@ class DoctorControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().data()).isEqualTo(schedules);
+    }
+
+    @Test
+    void deleteDoctorSchedule_returnsDeletedScheduleId() {
+        DoctorService doctorService = mock(DoctorService.class);
+        UserPrincipal userPrincipal = mock(UserPrincipal.class);
+        DoctorController controller = new DoctorController(doctorService);
+        DoctorScheduleDeleteResponse deleteResponse =
+                new DoctorScheduleDeleteResponse(10L, "진료 일정이 삭제되었습니다.");
+
+        when(userPrincipal.getUserId()).thenReturn(1L);
+        when(doctorService.deleteDoctorSchedule(1L, 10L)).thenReturn(deleteResponse);
+
+        var response = controller.deleteDoctorSchedule(userPrincipal, 10L);
+
+        assertThat(response.data()).isEqualTo(deleteResponse);
     }
 }

@@ -15,9 +15,10 @@ import java.time.LocalTime;
 @Entity
 @Table(
         name = "doctor_schedules",
+        // 삭제된 스케줄은 active_start_time이 NULL이라 유니크 제약에서 제외됨
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_doctor_schedule_doctor_date_start",
-                columnNames = {"doctor_id", "date", "start_time"}
+                name = "uk_doctor_schedule_doctor_date_active_start",
+                columnNames = {"doctor_id", "date", "active_start_time"}
         )
 )
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -36,6 +37,15 @@ public class DoctorSchedule {
     private LocalTime startTime;   // 진료 시작 시간
 
     private LocalTime endTime;   // 진료 종료 시간
+
+    // 삭제되지 않은 스케줄의 시작 시간 (DB가 계산하는 생성 컬럼)
+    @Column(
+            name = "active_start_time",
+            insertable = false,
+            updatable = false,
+            columnDefinition = "time(6) GENERATED ALWAYS AS (case when status <> 'DELETED' then start_time end) STORED"
+    )
+    private LocalTime activeStartTime;
 
     @Enumerated(EnumType.STRING)
     private DoctorScheduleStatus status;   // 예약 상태
@@ -72,6 +82,16 @@ public class DoctorSchedule {
     public void release() {
 
         this.status = DoctorScheduleStatus.AVAILABLE;
+    }
+
+    // 스케줄 삭제: 예약 이력을 보존하기 위해 행은 남기고 상태만 변경
+    public void delete() {
+
+        if (status != DoctorScheduleStatus.AVAILABLE) {
+            throw new BusinessException(ErrorCode.SCHEDULE_NOT_DELETABLE);
+        }
+
+        this.status = DoctorScheduleStatus.DELETED;
     }
 
 }

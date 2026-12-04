@@ -5,6 +5,7 @@ import com.medflow.common.response.ApiResponse;
 import com.medflow.doctor.dto.request.DoctorScheduleCreateRequest;
 import com.medflow.doctor.dto.request.DoctorUpdateRequest;
 import com.medflow.doctor.dto.response.DoctorProfileResponse;
+import com.medflow.doctor.dto.response.DoctorScheduleDeleteResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleResponse;
 import com.medflow.doctor.service.DoctorService;
 import jakarta.validation.Valid;
@@ -14,7 +15,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -73,6 +76,16 @@ public class DoctorController {
     ) {
         return ApiResponse.success(
                 doctorService.getDoctorSchedules(userPrincipal.getUserId(), date)
+        );
+    }
+
+    @DeleteMapping("/schedules/{scheduleId}")
+    public ApiResponse<DoctorScheduleDeleteResponse> deleteDoctorSchedule(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable Long scheduleId
+    ) {
+        return ApiResponse.success(
+                doctorService.deleteDoctorSchedule(userPrincipal.getUserId(), scheduleId)
         );
     }
 }

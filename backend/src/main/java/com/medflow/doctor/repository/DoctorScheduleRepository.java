@@ -50,6 +50,7 @@ public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, 
             from DoctorSchedule ds
             where ds.doctor.id = :doctorId
               and ds.date = :date
+              and ds.status <> com.medflow.doctor.entity.DoctorScheduleStatus.DELETED
               and ds.startTime < :endTime
               and ds.endTime > :startTime
             """)
@@ -60,9 +61,27 @@ public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, 
             @Param("endTime") LocalTime endTime
     );
 
-    List<DoctorSchedule> findByDoctorId(Long doctorId);
+    // 본인 스케줄을 잠금 조회 (삭제와 예약 생성이 동시에 처리되지 않도록)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select ds
+            from DoctorSchedule ds
+            where ds.id = :scheduleId
+              and ds.doctor.user.id = :userId
+              and ds.status <> com.medflow.doctor.entity.DoctorScheduleStatus.DELETED
+            """)
+    Optional<DoctorSchedule> findOwnScheduleForUpdate(
+            @Param("scheduleId") Long scheduleId,
+            @Param("userId") Long userId
+    );
 
-    List<DoctorSchedule> findByDoctorIdAndDate(Long doctorId, LocalDate date);
+    List<DoctorSchedule> findByDoctorIdAndStatusNot(Long doctorId, DoctorScheduleStatus status);
+
+    List<DoctorSchedule> findByDoctorIdAndDateAndStatusNot(
+            Long doctorId,
+            LocalDate date,
+            DoctorScheduleStatus status
+    );
 
     // 현재 시각 이후의 진료 스케줄 조회
     @Query("""

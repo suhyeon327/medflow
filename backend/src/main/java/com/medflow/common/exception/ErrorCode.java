@@ -35,6 +35,7 @@ public enum ErrorCode {
     LICENSE_NUMBER_ALREADY_EXISTS(HttpStatus.CONFLICT, "DOCTOR_004", "이미 등록된 면허번호입니다."),
     DOCTOR_NOT_APPROVED(HttpStatus.FORBIDDEN, "DOCTOR_005", "승인되지 않은 의사는 해당 기능을 사용할 수 없습니다."),
     INVALID_SCHEDULE_TIME_RANGE(HttpStatus.BAD_REQUEST, "DOCTOR_006", "진료 종료 시각은 시작 시각보다 늦어야 합니다."),
+    SCHEDULE_NOT_DELETABLE(HttpStatus.CONFLICT, "DOCTOR_007", "예약 가능한 일정만 삭제할 수 있습니다."),
 
     // Reservation
     SCHEDULE_NOT_AVAILABLE(HttpStatus.CONFLICT, "RESERVATION_001", "예약할 수 없는 시간입니다."),

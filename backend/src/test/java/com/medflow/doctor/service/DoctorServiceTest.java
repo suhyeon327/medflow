@@ -8,6 +8,7 @@ import com.medflow.doctor.dto.response.DoctorProfileResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleResponse;
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.entity.DoctorSchedule;
+import com.medflow.doctor.entity.DoctorScheduleStatus;
 import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.doctor.repository.DoctorRepository;
 import com.medflow.doctor.repository.DoctorScheduleRepository;
@@ -277,7 +278,8 @@ class DoctorServiceTest {
                 doctor, LocalDate.of(2026, 8, 10), LocalTime.of(9, 0), LocalTime.of(9, 30));
         ReflectionTestUtils.setField(schedule, "id", 5L);
         when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
-        when(doctorScheduleRepository.findByDoctorId(1L)).thenReturn(List.of(schedule));
+        when(doctorScheduleRepository.findByDoctorIdAndStatusNot(1L, DoctorScheduleStatus.DELETED))
+                .thenReturn(List.of(schedule));
 
         List<DoctorScheduleResponse> responses = doctorService.getDoctorSchedules(100L, null);
 
@@ -292,10 +294,44 @@ class DoctorServiceTest {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         LocalDate date = LocalDate.of(2026, 8, 10);
         when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
-        when(doctorScheduleRepository.findByDoctorIdAndDate(1L, date)).thenReturn(List.of());
+        when(doctorScheduleRepository.findByDoctorIdAndDateAndStatusNot(1L, date, DoctorScheduleStatus.DELETED))
+                .thenReturn(List.of());
 
         assertThat(doctorService.getDoctorSchedules(100L, date)).isEmpty();
-        verify(doctorScheduleRepository).findByDoctorIdAndDate(1L, date);
+        verify(doctorScheduleRepository).findByDoctorIdAndDateAndStatusNot(1L, date, DoctorScheduleStatus.DELETED);
+    }
+
+    @Test
+    void deleteDoctorSchedule_deletesOwnAvailableSchedule() {
+        Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
+        DoctorSchedule schedule = DoctorSchedule.create(
+                doctor, LocalDate.of(2026, 8, 10), LocalTime.of(9, 0), LocalTime.of(9, 30));
+        ReflectionTestUtils.setField(schedule, "id", 5L);
+        when(doctorScheduleRepository.findOwnScheduleForUpdate(5L, 100L)).thenReturn(Optional.of(schedule));
+
+        var response = doctorService.deleteDoctorSchedule(100L, 5L);
+
+        assertThat(response.scheduleId()).isEqualTo(5L);
+        assertThat(schedule.getStatus()).isEqualTo(DoctorScheduleStatus.DELETED);
+    }
+
+    @Test
+    void deleteDoctorSchedule_rejectsReservedSchedule() {
+        Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
+        DoctorSchedule schedule = DoctorSchedule.create(
+                doctor, LocalDate.of(2026, 8, 10), LocalTime.of(9, 0), LocalTime.of(9, 30));
+        schedule.reserve();
+        when(doctorScheduleRepository.findOwnScheduleForUpdate(5L, 100L)).thenReturn(Optional.of(schedule));
+
+        assertError(ErrorCode.SCHEDULE_NOT_DELETABLE, () -> doctorService.deleteDoctorSchedule(100L, 5L));
+        assertThat(schedule.getStatus()).isEqualTo(DoctorScheduleStatus.RESERVED);
+    }
+
+    @Test
+    void deleteDoctorSchedule_failsWhenScheduleIsNotOwnOrAlreadyDeleted() {
+        when(doctorScheduleRepository.findOwnScheduleForUpdate(5L, 100L)).thenReturn(Optional.empty());
+
+        assertError(ErrorCode.SCHEDULE_NOT_FOUND, () -> doctorService.deleteDoctorSchedule(100L, 5L));
     }
 
     private void assertScheduleCreationRejected(DoctorStatus status) {

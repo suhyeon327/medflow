@@ -54,6 +54,27 @@ class DoctorScheduleTest {
         assertThat(schedule.getStatus()).isEqualTo(DoctorScheduleStatus.AVAILABLE);
     }
 
+    @Test
+    void delete_changesAvailableScheduleToDeleted() {
+        DoctorSchedule schedule = schedule();
+
+        schedule.delete();
+
+        assertThat(schedule.getStatus()).isEqualTo(DoctorScheduleStatus.DELETED);
+    }
+
+    @Test
+    void delete_rejectsReservedSchedule() {
+        DoctorSchedule schedule = schedule();
+        schedule.reserve();
+
+        assertThatThrownBy(schedule::delete)
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.SCHEDULE_NOT_DELETABLE);
+        assertThat(schedule.getStatus()).isEqualTo(DoctorScheduleStatus.RESERVED);
+    }
+
     private DoctorSchedule schedule() {
         return DoctorSchedule.create(
                 mock(Doctor.class),

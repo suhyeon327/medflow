@@ -169,12 +169,67 @@ class DoctorScheduleRepositoryTest {
         assertThat(schedules).isEmpty();
     }
 
-    private void persistSchedule(LocalTime startTime, LocalTime endTime) {
-        persistSchedule(SCHEDULE_DATE, startTime, endTime);
+    @Test
+    void saveAndFlush_allowsSameStartTimeAfterScheduleIsDeleted() {
+        DoctorSchedule deleted = persistSchedule(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        deleted.delete();
+        entityManager.flush();
+
+        DoctorSchedule recreated = doctorScheduleRepository.saveAndFlush(
+                DoctorSchedule.create(doctor, SCHEDULE_DATE, LocalTime.of(9, 0), LocalTime.of(9, 30))
+        );
+
+        assertThat(recreated.getId()).isNotNull();
     }
 
-    private void persistSchedule(LocalDate date, LocalTime startTime, LocalTime endTime) {
-        doctorScheduleRepository.saveAndFlush(
+    @Test
+    void existsOverlappingSchedule_ignoresDeletedSchedule() {
+        DoctorSchedule deleted = persistSchedule(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        deleted.delete();
+        entityManager.flush();
+
+        boolean exists = doctorScheduleRepository.existsOverlappingSchedule(
+                doctor.getId(), SCHEDULE_DATE, LocalTime.of(9, 0), LocalTime.of(9, 30)
+        );
+
+        assertThat(exists).isFalse();
+    }
+
+    @Test
+    void findOwnScheduleForUpdate_returnsOnlyOwnNotDeletedSchedule() {
+        DoctorSchedule own = persistSchedule(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        DoctorSchedule deleted = persistSchedule(LocalTime.of(10, 0), LocalTime.of(10, 30));
+        deleted.delete();
+        entityManager.flush();
+        Long ownerUserId = doctor.getUser().getId();
+
+        assertThat(doctorScheduleRepository.findOwnScheduleForUpdate(own.getId(), ownerUserId)).isPresent();
+        assertThat(doctorScheduleRepository.findOwnScheduleForUpdate(own.getId(), ownerUserId + 999)).isEmpty();
+        assertThat(doctorScheduleRepository.findOwnScheduleForUpdate(deleted.getId(), ownerUserId)).isEmpty();
+    }
+
+    @Test
+    void findByDoctorIdAndStatusNot_excludesDeletedSchedule() {
+        persistSchedule(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        DoctorSchedule deleted = persistSchedule(LocalTime.of(10, 0), LocalTime.of(10, 30));
+        deleted.delete();
+        entityManager.flush();
+
+        var schedules = doctorScheduleRepository.findByDoctorIdAndStatusNot(
+                doctor.getId(), DoctorScheduleStatus.DELETED
+        );
+
+        assertThat(schedules)
+                .extracting(DoctorSchedule::getStartTime)
+                .containsExactly(LocalTime.of(9, 0));
+    }
+
+    private DoctorSchedule persistSchedule(LocalTime startTime, LocalTime endTime) {
+        return persistSchedule(SCHEDULE_DATE, startTime, endTime);
+    }
+
+    private DoctorSchedule persistSchedule(LocalDate date, LocalTime startTime, LocalTime endTime) {
+        return doctorScheduleRepository.saveAndFlush(
                 DoctorSchedule.create(doctor, date, startTime, endTime)
         );
     }
