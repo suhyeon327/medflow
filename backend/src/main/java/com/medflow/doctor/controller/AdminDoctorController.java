@@ -3,15 +3,16 @@ package com.medflow.doctor.controller;
 import com.medflow.common.response.ApiResponse;
 import com.medflow.doctor.dto.response.AdminDoctorApproveResponse;
 import com.medflow.doctor.dto.response.AdminDoctorDetailResponse;
-import com.medflow.doctor.dto.response.AdminDoctorListResponse;
+import com.medflow.doctor.dto.response.AdminDoctorPageResponse;
 import com.medflow.doctor.dto.response.AdminDoctorRejectResponse;
 import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.doctor.service.AdminDoctorService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,11 +32,12 @@ public class AdminDoctorController {
 
     // 의사 승인 대기 목록 조회
     @GetMapping
-    public ApiResponse<List<AdminDoctorListResponse>> getDoctors(
-            @RequestParam(required = false) DoctorStatus status
+    public ApiResponse<AdminDoctorPageResponse> getDoctors(
+            @RequestParam(required = false) DoctorStatus status,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ApiResponse.success(
-                adminDoctorService.getDoctors(status)
+                adminDoctorService.getDoctors(status, pageable)
         );
     }
 

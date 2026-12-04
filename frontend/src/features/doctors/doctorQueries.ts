@@ -16,8 +16,8 @@ export const doctorKeys = {
   detail: (doctorId: number) => ["doctors", doctorId] as const,
   profile: ["doctor", "profile"] as const,
   schedules: (date?: string) => ["doctor", "schedules", date ?? "all"] as const,
-  adminList: (status?: string) =>
-    ["admin", "doctors", "list", status ?? "all"] as const,
+  adminList: (status: string | undefined, page: number) =>
+    ["admin", "doctors", "list", status ?? "all", page] as const,
   adminDetail: (doctorId: number) => ["admin", "doctors", doctorId] as const,
 };
 
@@ -67,10 +67,10 @@ export function useDeleteDoctorScheduleMutation() {
   });
 }
 
-export function useAdminDoctorsQuery(status?: string) {
+export function useAdminDoctorsQuery(status: string | undefined, page: number) {
   return useQuery({
-    queryKey: doctorKeys.adminList(status),
-    queryFn: () => getAdminDoctors(status),
+    queryKey: doctorKeys.adminList(status, page),
+    queryFn: () => getAdminDoctors(status, page),
   });
 }
 export function useAdminDoctorQuery(doctorId: number) {

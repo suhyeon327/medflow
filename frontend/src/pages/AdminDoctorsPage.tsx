@@ -13,7 +13,9 @@ const STATUS_LABEL: Record<DoctorStatus, string> = {
 
 export function AdminDoctorsPage() {
   const [status, setStatus] = useState<DoctorStatus | undefined>("PENDING");
-  const doctorsQuery = useAdminDoctorsQuery(status);
+  const [page, setPage] = useState(0);
+  const doctorsQuery = useAdminDoctorsQuery(status, page);
+  const doctors = doctorsQuery.data?.content;
 
   return (
     <section>
@@ -23,11 +25,12 @@ export function AdminDoctorsPage() {
           승인 상태
           <select
             value={status ?? ""}
-            onChange={(event) =>
+            onChange={(event) => {
               setStatus(
                 (event.target.value || undefined) as DoctorStatus | undefined,
-              )
-            }
+              );
+              setPage(0);   // 필터가 바뀌면 첫 페이지부터 조회
+            }}
             className="ml-3 rounded-lg border border-slate-300 px-4 py-2.5"
           >
             <option value="">전체</option>
@@ -52,12 +55,12 @@ export function AdminDoctorsPage() {
           />
         </div>
       )}
-      {doctorsQuery.data?.length === 0 && (
+      {doctors?.length === 0 && (
         <p className="mt-6 rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-600">
           해당 상태의 의사가 없습니다.
         </p>
       )}
-      {doctorsQuery.data && doctorsQuery.data.length > 0 && (
+      {doctors && doctors.length > 0 && (
         <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
@@ -70,7 +73,7 @@ export function AdminDoctorsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {doctorsQuery.data.map((doctor) => (
+              {doctors.map((doctor) => (
                 <tr key={doctor.doctorId} className="hover:bg-slate-50">
                   <td className="px-5 py-4 font-bold">
                     {doctor.doctorName} 의사
@@ -97,6 +100,33 @@ export function AdminDoctorsPage() {
             </tbody>
           </table>
         </div>
+      )}
+      {doctorsQuery.data && doctorsQuery.data.totalPages > 1 && (
+        <nav
+          className="mt-8 flex items-center justify-center gap-3"
+          aria-label="의사 목록 페이지"
+        >
+          <button
+            type="button"
+            disabled={page === 0}
+            onClick={() => setPage((current) => current - 1)}
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
+          >
+            이전
+          </button>
+          <span className="text-sm text-slate-600">
+            {page + 1} / {doctorsQuery.data.totalPages} · 총{" "}
+            {doctorsQuery.data.totalElements}명
+          </span>
+          <button
+            type="button"
+            disabled={page + 1 >= doctorsQuery.data.totalPages}
+            onClick={() => setPage((current) => current + 1)}
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
+          >
+            다음
+          </button>
+        </nav>
       )}
     </section>
   );

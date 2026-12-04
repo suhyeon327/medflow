@@ -54,3 +54,11 @@ export interface AdminDoctorListItem {
   licenseNumber: string;
   status: DoctorStatus;
 }
+
+export interface AdminDoctorPage {
+  content: AdminDoctorListItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}

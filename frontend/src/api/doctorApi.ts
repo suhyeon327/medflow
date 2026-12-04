@@ -1,7 +1,7 @@
 import type {
   AdminDoctorDecisionResponse,
   AdminDoctorDetail,
-  AdminDoctorListItem,
+  AdminDoctorPage,
   DoctorProfile,
   DoctorProfileUpdateRequest,
   DoctorSchedule,
@@ -66,12 +66,13 @@ export function deleteDoctorSchedule(
 }
 
 export function getAdminDoctors(
-  status?: string,
-): Promise<AdminDoctorListItem[]> {
-  return apiClient<AdminDoctorListItem[]>({
+  status: string | undefined,
+  page: number,
+): Promise<AdminDoctorPage> {
+  return apiClient<AdminDoctorPage>({
     url: "/api/v1/admin/doctors",
     method: "GET",
-    params: status ? { status } : undefined,
+    params: { status: status || undefined, page },
   });
 }
 export function getAdminDoctor(doctorId: number): Promise<AdminDoctorDetail> {

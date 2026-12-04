@@ -6,6 +6,8 @@ import com.medflow.hospital.dto.projection.HospitalDoctorProjection;
 import com.medflow.hospital.entity.HospitalStatus;
 import com.medflow.user.entity.UserStatus;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -27,7 +29,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     boolean existsByLicenseNumber(String licenseNumber);
 
-    List<Doctor> findAllByStatus(DoctorStatus status);
+    Page<Doctor> findAllByStatus(DoctorStatus status, Pageable pageable);
 
     Optional<Doctor> findByIdAndStatusAndUserStatusAndHospitalStatus(
             Long doctorId,

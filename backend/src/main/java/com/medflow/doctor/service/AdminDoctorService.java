@@ -5,15 +5,16 @@ import com.medflow.common.exception.ErrorCode;
 import com.medflow.doctor.dto.response.AdminDoctorApproveResponse;
 import com.medflow.doctor.dto.response.AdminDoctorDetailResponse;
 import com.medflow.doctor.dto.response.AdminDoctorListResponse;
+import com.medflow.doctor.dto.response.AdminDoctorPageResponse;
 import com.medflow.doctor.dto.response.AdminDoctorRejectResponse;
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.doctor.repository.DoctorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,15 +31,13 @@ public class AdminDoctorService {
 
     // 의사 승인 대기 목록 조회
     @Transactional(readOnly = true)
-    public List<AdminDoctorListResponse> getDoctors(DoctorStatus status) {
+    public AdminDoctorPageResponse getDoctors(DoctorStatus status, Pageable pageable) {
 
-        List<Doctor> doctors = status == null
-                ? doctorRepository.findAll()
-                : doctorRepository.findAllByStatus(status);
+        Page<Doctor> doctors = status == null
+                ? doctorRepository.findAll(pageable)
+                : doctorRepository.findAllByStatus(status, pageable);
 
-        return doctors.stream()
-                .map(AdminDoctorListResponse::from)
-                .toList();
+        return AdminDoctorPageResponse.from(doctors.map(AdminDoctorListResponse::from));
     }
 
     // 의사 승인
