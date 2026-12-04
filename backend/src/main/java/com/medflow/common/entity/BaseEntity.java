@@ -27,9 +27,9 @@ public abstract class BaseEntity {
     private LocalDateTime deletedAt;
 
     // 데이터를 진짜 삭제하지 않고 삭제된 것처럼 표시
-    public void softDelete() {
+    public void softDelete(LocalDateTime now) {
         if (deletedAt == null) {
-            this.deletedAt = LocalDateTime.now();
+            this.deletedAt = now;
         }
     }
 }

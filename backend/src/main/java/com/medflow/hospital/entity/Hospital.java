@@ -6,6 +6,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Table(name = "hospitals")
@@ -76,8 +78,8 @@ public class Hospital extends BaseEntity {
     }
 
     // 병원 삭제
-    public void delete() {
+    public void delete(LocalDateTime now) {
         this.status = HospitalStatus.CLOSED;
-        this.softDelete();
+        this.softDelete(now);
     }
 }

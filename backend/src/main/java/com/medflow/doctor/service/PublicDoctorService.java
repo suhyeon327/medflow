@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,6 +28,7 @@ public class PublicDoctorService {
 
     private final DoctorRepository doctorRepository;
     private final DoctorScheduleRepository doctorScheduleRepository;
+    private final Clock clock;
 
     public DoctorDetailResponse getDoctor(Long doctorId) {
         return DoctorDetailResponse.from(getActiveDoctor(doctorId));
@@ -39,7 +41,7 @@ public class PublicDoctorService {
         getActiveDoctor(doctorId);
 
         // 지난 시간대는 예약할 수 없으므로 현재 시각 이후 스케줄만 조회
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         List<DoctorSchedule> schedules = date == null
                 ? doctorScheduleRepository.findUpcomingByDoctorIdAndStatus(

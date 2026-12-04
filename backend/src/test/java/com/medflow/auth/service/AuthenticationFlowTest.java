@@ -46,6 +46,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.mockito.ArgumentCaptor;
 
 import java.util.Optional;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
@@ -90,6 +91,9 @@ class AuthenticationFlowTest {
     @Mock
     private HospitalRepository hospitalRepository;
 
+    // 서비스와 같은 기준 시각(서울)
+    private final Clock clock = Clock.system(ZoneId.of("Asia/Seoul"));
+
     private UserService userService;
     private AuthService authenticationService;
     private RefreshTokenService refreshTokenService;
@@ -97,11 +101,11 @@ class AuthenticationFlowTest {
     @BeforeEach
     void setUp() {
         refreshTokenService = new RefreshTokenService(
-                userRepository, refreshTokenRepository, jwtGenerator, jwtProvider
+                userRepository, refreshTokenRepository, jwtGenerator, jwtProvider, clock
         );
         authenticationService = new AuthService(authenticationManager, refreshTokenService);
         userService = new UserService(
-                userRepository, passwordEncoder, patientRepository, doctorRepository, hospitalRepository, refreshTokenService
+                userRepository, passwordEncoder, patientRepository, doctorRepository, hospitalRepository, refreshTokenService, clock
         );
     }
 
@@ -508,7 +512,7 @@ class AuthenticationFlowTest {
         userService.withdraw(userId, request);
 
         assertThat(user.getStatus()).isEqualTo(UserStatus.WITHDRAWN);
-        verify(patient).softDelete();
+        verify(patient).softDelete(any(LocalDateTime.class));
         verify(refreshTokenRepository).deleteByUserId(userId);
     }
 

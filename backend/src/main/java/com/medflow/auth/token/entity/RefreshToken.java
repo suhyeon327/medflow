@@ -60,8 +60,8 @@ public class RefreshToken extends BaseEntity {
     }
 
     // Refresh Token 만료 여부
-    public boolean isExpired() {
-        return expiresAt.isBefore(LocalDateTime.now());   // true: 만료, false: 만료 전
+    public boolean isExpired(LocalDateTime now) {
+        return expiresAt.isBefore(now);   // true: 만료, false: 만료 전
     }
 
     // Refresh Token 갱신 (새 로그인할 경우)

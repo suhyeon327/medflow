@@ -20,6 +20,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -37,6 +38,7 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final DoctorScheduleRepository doctorScheduleRepository;
     private final HospitalRepository hospitalRepository;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public DoctorProfileResponse getDoctorProfile(Long userId) {
@@ -122,7 +124,7 @@ public class DoctorService {
 
         // 예약 생성과 같은 기준으로, 시작 시각이 현재 이후인 스케줄만 등록
         LocalDateTime start = LocalDateTime.of(request.date(), request.startTime());
-        if (!start.isAfter(LocalDateTime.now())) {
+        if (!start.isAfter(LocalDateTime.now(clock))) {
             throw new BusinessException(ErrorCode.PAST_SCHEDULE_NOT_ALLOWED);
         }
     }

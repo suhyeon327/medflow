@@ -4,6 +4,8 @@ import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UserPrincipalTest {
@@ -24,7 +26,7 @@ class UserPrincipalTest {
     void 탈퇴_사용자는_로그인_인증이_거부된다() {
         // given
         User user = User.create("withdrawn@example.com", "password", UserRole.PATIENT);
-        user.withdraw();
+        user.withdraw(LocalDateTime.now());
 
         // when
         UserPrincipal principal = UserPrincipal.from(user);

@@ -15,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -132,7 +133,7 @@ class DoctorRepositoryTest {
     private void persistApprovedDoctorOfWithdrawnUser(Hospital hospital, String specialty) {
         Doctor doctor = persistDoctor(hospital, specialty);
         doctor.approve();
-        doctor.getUser().withdraw();
+        doctor.getUser().withdraw(LocalDateTime.now());
     }
 
     private void flushAndClear() {

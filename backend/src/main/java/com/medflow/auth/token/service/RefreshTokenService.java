@@ -16,8 +16,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.Date;
 
 @Service
@@ -29,6 +29,7 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtTokenGenerator jwtTokenGenerator;
     private final JwtTokenParser jwtTokenParser;
+    private final Clock clock;
 
     // 인증 완료된 Authentication으로 JWT를 생성하고 Refresh Token 저장
     public TokenResponse issue(Authentication authentication) {
@@ -47,7 +48,7 @@ public class RefreshTokenService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS));
 
         // JWT 자체가 유효하지 않거나 DB 기준 만료 시간이 지났으면 삭제 후 실패 처리
-        if (!jwtTokenParser.validateToken(refreshTokenValue) || refreshToken.isExpired()) {
+        if (!jwtTokenParser.validateToken(refreshTokenValue) || refreshToken.isExpired(LocalDateTime.now(clock))) {
             refreshTokenRepository.delete(refreshToken);
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
@@ -115,7 +116,7 @@ public class RefreshTokenService {
     // java.util.Date를 LocalDateTime으로 변환
     private LocalDateTime toLocalDateTime(Date date) {
         return date.toInstant()
-                .atZone(ZoneId.systemDefault())
+                .atZone(clock.getZone())
                 .toLocalDateTime();
     }
 }

@@ -47,9 +47,9 @@ public class User extends BaseEntity {
     }
 
     // 회원 탈퇴
-    public void withdraw() {
+    public void withdraw(LocalDateTime now) {
         this.status = UserStatus.WITHDRAWN;
-        softDelete();
+        softDelete(now);
     }
 
     // 회원 활성화 확인

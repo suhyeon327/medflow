@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -25,6 +26,7 @@ import java.util.List;
 public class ReservationSearchRepository {
 
     private final JPAQueryFactory queryFactory;
+    private final Clock clock;
 
     public Page<Reservation> search(
             Long patientId,
@@ -102,15 +104,15 @@ public class ReservationSearchRepository {
 
     private BooleanExpression periodEq(QDoctorSchedule doctorSchedule, ReservationPeriod period) {
         if (period == ReservationPeriod.UPCOMING) {
-            return doctorSchedule.date.gt(LocalDate.now());
+            return doctorSchedule.date.gt(LocalDate.now(clock));
         }
 
         if (period == ReservationPeriod.TODAY) {
-            return doctorSchedule.date.eq(LocalDate.now());
+            return doctorSchedule.date.eq(LocalDate.now(clock));
         }
 
         if (period == ReservationPeriod.PAST) {
-            return doctorSchedule.date.lt(LocalDate.now());
+            return doctorSchedule.date.lt(LocalDate.now(clock));
         }
 
         return null;

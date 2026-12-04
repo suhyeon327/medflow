@@ -12,6 +12,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
@@ -34,7 +36,7 @@ class UserRepositoryTest {
                 "active-doctor@test.com", "password", UserRole.DOCTOR));
         withdrawnPatient = User.create(
                 "withdrawn-patient@test.com", "password", UserRole.PATIENT);
-        withdrawnPatient.withdraw();
+        withdrawnPatient.withdraw(LocalDateTime.now());
         userRepository.saveAndFlush(withdrawnPatient);
     }
 

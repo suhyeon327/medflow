@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 @Service
@@ -26,6 +27,7 @@ public class AdminHospitalService {
 
     private final HospitalRepository hospitalRepository;
     private final ReservationRepository reservationRepository;
+    private final Clock clock;
 
     // 병원 등록
     public AdminHospitalResponse createHospital(AdminHospitalCreateRequest request) {
@@ -91,13 +93,13 @@ public class AdminHospitalService {
 
         validateHospitalCanClose(hospitalId);
 
-        hospital.delete();
+        hospital.delete(LocalDateTime.now(clock));
 
         return AdminHospitalDeleteResponse.from(hospital);
     }
 
     private void validateHospitalCanClose(Long hospitalId) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         boolean hasUpcomingReservations = reservationRepository
                 .existsUpcomingReservationByHospitalIdAndStatus(
                         hospitalId,

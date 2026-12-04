@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -45,6 +46,7 @@ public class ReservationService {
     private final PatientRepository patientRepository;
     private final ReservationSearchRepository reservationSearchRepository;
     private final QuestionnaireRepository questionnaireRepository;
+    private final Clock clock;
     
     // 환자 예약 내역 조회
     @Transactional(readOnly = true)
@@ -71,7 +73,7 @@ public class ReservationService {
     // 예약 생성
     public ReservationCreateResponse createReservation(Long userId, ReservationCreateRequest request) {
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         // 시간, 슬롯, 의사, 사용자, 병원 상태를 모두 확인하고 동시 예약을 방지하기 위해 잠금 조회
         DoctorSchedule doctorSchedule = doctorScheduleRepository.findReservableScheduleForUpdate(

@@ -22,6 +22,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 @Service
@@ -34,6 +35,7 @@ public class QuestionnaireService {
     private final ReservationRepository reservationRepository;
     private final PatientRepository patientRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final Clock clock;
 
     // 예약 문진 작성
     public QuestionnaireResponse createQuestionnaire(Long userId, QuestionnaireCreateRequest request) {
@@ -153,7 +155,7 @@ public class QuestionnaireService {
                 reservation.getDoctorSchedule().getDate(),
                 reservation.getDoctorSchedule().getStartTime()
         );
-        if (!LocalDateTime.now().isBefore(appointmentStart)) {
+        if (!LocalDateTime.now(clock).isBefore(appointmentStart)) {
             throw new BusinessException(ErrorCode.QUESTIONNAIRE_UPDATE_AFTER_START);
         }
     }

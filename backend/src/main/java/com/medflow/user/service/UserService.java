@@ -23,6 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -34,6 +37,7 @@ public class UserService {
     private final DoctorRepository doctorRepository;
     private final HospitalRepository hospitalRepository;
     private final RefreshTokenService refreshTokenService;
+    private final Clock clock;
 
     // 회원가입
     public SignupResponse signup(SignupRequest request) {
@@ -98,15 +102,16 @@ public class UserService {
             throw new BusinessException(ErrorCode.INVALID_PASSWORD);
         }
 
-        user.withdraw();
+        LocalDateTime now = LocalDateTime.now(clock);
+        user.withdraw(now);
 
         // 환자 프로필은 선택 정보이므로 존재하는 경우에만 함께 탈퇴 처리
         patientRepository.findByUserId(userId)
-                .ifPresent(Patient::softDelete);
+                .ifPresent(patient -> patient.softDelete(now));
 
         // 의사 프로필도 존재하는 경우 함께 탈퇴 처리
         doctorRepository.findByUserId(userId)
-                .ifPresent(Doctor::softDelete);
+                .ifPresent(doctor -> doctor.softDelete(now));
 
         refreshTokenService.revokeAll(userId);
 
