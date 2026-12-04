@@ -8,6 +8,7 @@ import com.medflow.user.entity.UserStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -29,7 +30,14 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     boolean existsByLicenseNumber(String licenseNumber);
 
+    // 관리자 의사 목록: 병원 이름을 함께 보여주므로 병원도 한 번에 조회
+    @EntityGraph(attributePaths = "hospital")
     Page<Doctor> findAllByStatus(DoctorStatus status, Pageable pageable);
+
+    // 관리자 의사 목록(전체): 병원 이름을 함께 보여주므로 병원도 한 번에 조회
+    @Override
+    @EntityGraph(attributePaths = "hospital")
+    Page<Doctor> findAll(Pageable pageable);
 
     Optional<Doctor> findByIdAndStatusAndUserStatusAndHospitalStatus(
             Long doctorId,
