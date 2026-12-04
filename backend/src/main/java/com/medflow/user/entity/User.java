@@ -3,7 +3,6 @@ package com.medflow.user.entity;
 import com.medflow.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -32,13 +31,6 @@ public class User extends BaseEntity {
     @Column(name = "status", nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
     private UserStatus status;
-
-    @Builder
-    public User(String email, String password, UserRole role) {
-        this.email = email;
-        this.password = password;
-        this.role = role;
-    }
 
     // 회원 생성
     public static User create(
