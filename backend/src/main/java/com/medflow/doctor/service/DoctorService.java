@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,6 +110,12 @@ public class DoctorService {
                 || request.endTime() == null
                 || !request.endTime().isAfter(request.startTime())) {
             throw new BusinessException(ErrorCode.INVALID_SCHEDULE_TIME_RANGE);
+        }
+
+        // 예약 생성과 같은 기준으로, 시작 시각이 현재 이후인 스케줄만 등록
+        LocalDateTime start = LocalDateTime.of(request.date(), request.startTime());
+        if (!start.isAfter(LocalDateTime.now())) {
+            throw new BusinessException(ErrorCode.PAST_SCHEDULE_NOT_ALLOWED);
         }
     }
 

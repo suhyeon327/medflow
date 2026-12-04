@@ -241,6 +241,27 @@ class DoctorServiceTest {
     }
 
     @Test
+    void createDoctorSchedules_rejectsPastDate() {
+        DoctorScheduleCreateRequest request = new DoctorScheduleCreateRequest(
+                LocalDate.now().minusDays(1), LocalTime.of(9, 0), LocalTime.of(10, 0), 30);
+
+        assertError(ErrorCode.PAST_SCHEDULE_NOT_ALLOWED,
+                () -> doctorService.createDoctorSchedules(100L, request));
+        verify(doctorRepository, never()).findByUserIdForUpdate(any());
+    }
+
+    @Test
+    void createDoctorSchedules_rejectsTodayStartTimeAlreadyPassed() {
+        // 오늘 00:00 시작은 항상 현재 시각 이전
+        DoctorScheduleCreateRequest request = new DoctorScheduleCreateRequest(
+                LocalDate.now(), LocalTime.MIDNIGHT, LocalTime.of(0, 30), 30);
+
+        assertError(ErrorCode.PAST_SCHEDULE_NOT_ALLOWED,
+                () -> doctorService.createDoctorSchedules(100L, request));
+        verify(doctorRepository, never()).findByUserIdForUpdate(any());
+    }
+
+    @Test
     void createDoctorSchedules_convertsUniqueConstraintViolation() {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         DoctorScheduleCreateRequest request = scheduleRequest(LocalTime.of(9, 0), LocalTime.of(9, 30), 30);
@@ -367,7 +388,8 @@ class DoctorServiceTest {
     }
 
     private DoctorScheduleCreateRequest scheduleRequest(LocalTime start, LocalTime end, int slotMinutes) {
-        return new DoctorScheduleCreateRequest(LocalDate.of(2026, 8, 10), start, end, slotMinutes);
+        // 지난 시간은 등록할 수 없으므로 미래 날짜 사용
+        return new DoctorScheduleCreateRequest(LocalDate.now().plusDays(7), start, end, slotMinutes);
     }
 
     private void assertError(ErrorCode errorCode, Runnable action) {

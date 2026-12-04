@@ -105,6 +105,7 @@ export function DoctorReservationsPage() {
             <input
               type="date"
               required
+              min={today}
               value={form.date}
               onChange={(event) =>
                 setForm({ ...form, date: event.target.value })
