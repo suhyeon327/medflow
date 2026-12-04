@@ -15,6 +15,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
@@ -70,16 +72,21 @@ class AdminHospitalServiceTest {
     }
 
     @Test
-    void getHospitals_returnsHospitalsRegardlessOfStatus() {
+    void getHospitals_returnsPagedHospitalsRegardlessOfStatus() {
         Hospital active = hospital(1L, "운영 병원", HospitalStatus.ACTIVE);
         Hospital closed = hospital(2L, "폐업 병원", HospitalStatus.CLOSED);
-        when(hospitalRepository.findAll()).thenReturn(List.of(active, closed));
+        PageRequest pageable = PageRequest.of(0, 20);
+        when(hospitalRepository.findAll(pageable))
+                .thenReturn(new PageImpl<>(List.of(active, closed), pageable, 22));
 
-        var responses = adminHospitalService.getHospitals();
+        var response = adminHospitalService.getHospitals(pageable);
 
-        assertThat(responses).hasSize(2);
-        assertThat(responses).extracting(response -> response.status())
+        assertThat(response.content()).extracting(item -> item.status())
                 .containsExactly(HospitalStatus.ACTIVE, HospitalStatus.CLOSED);
+        assertThat(response.page()).isZero();
+        assertThat(response.size()).isEqualTo(20);
+        assertThat(response.totalElements()).isEqualTo(22);
+        assertThat(response.totalPages()).isEqualTo(2);
     }
 
     @Test

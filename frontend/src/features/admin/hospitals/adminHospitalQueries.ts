@@ -12,10 +12,10 @@ import type {
 
 export const adminHospitalKeys = { all: ["admin", "hospitals"] as const };
 
-export function useAdminHospitalsQuery() {
+export function useAdminHospitalsQuery(page: number, size?: number) {
   return useQuery({
-    queryKey: adminHospitalKeys.all,
-    queryFn: getAdminHospitals,
+    queryKey: [...adminHospitalKeys.all, page, size ?? "default"],
+    queryFn: () => getAdminHospitals(page, size),
   });
 }
 

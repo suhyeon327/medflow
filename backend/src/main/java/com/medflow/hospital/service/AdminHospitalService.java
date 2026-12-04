@@ -5,6 +5,7 @@ import com.medflow.common.exception.ErrorCode;
 import com.medflow.hospital.dto.request.AdminHospitalCreateRequest;
 import com.medflow.hospital.dto.request.AdminHospitalUpdateRequest;
 import com.medflow.hospital.dto.response.AdminHospitalDeleteResponse;
+import com.medflow.hospital.dto.response.AdminHospitalPageResponse;
 import com.medflow.hospital.dto.response.AdminHospitalResponse;
 import com.medflow.hospital.entity.Hospital;
 import com.medflow.hospital.entity.HospitalStatus;
@@ -12,11 +13,11 @@ import com.medflow.hospital.repository.HospitalRepository;
 import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.repository.ReservationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -47,12 +48,11 @@ public class AdminHospitalService {
 
     // 병원 관리 목록 조회
     @Transactional(readOnly = true)
-    public List<AdminHospitalResponse> getHospitals() {
+    public AdminHospitalPageResponse getHospitals(Pageable pageable) {
 
-        return hospitalRepository.findAll()
-                .stream()
-                .map(AdminHospitalResponse::from)
-                .toList();
+        return AdminHospitalPageResponse.from(
+                hospitalRepository.findAll(pageable).map(AdminHospitalResponse::from)
+        );
     }
 
     // 병원 정보 수정

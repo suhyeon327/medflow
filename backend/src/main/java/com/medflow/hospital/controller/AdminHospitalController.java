@@ -5,15 +5,18 @@ import com.medflow.hospital.dto.response.AdminHospitalResponse;
 import com.medflow.hospital.dto.request.AdminHospitalCreateRequest;
 import com.medflow.hospital.dto.request.AdminHospitalUpdateRequest;
 import com.medflow.hospital.dto.response.AdminHospitalDeleteResponse;
+import com.medflow.hospital.dto.response.AdminHospitalPageResponse;
 import com.medflow.hospital.service.AdminHospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/hospitals")
@@ -37,9 +40,11 @@ public class AdminHospitalController {
 
     // 병원 관리 목록 조회
     @GetMapping
-    public ApiResponse<List<AdminHospitalResponse>> getHospitals() {
+    public ApiResponse<AdminHospitalPageResponse> getHospitals(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
         return ApiResponse.success(
-                adminHospitalService.getHospitals()
+                adminHospitalService.getHospitals(pageable)
         );
     }
 

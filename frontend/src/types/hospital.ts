@@ -40,6 +40,14 @@ export interface AdminHospital extends HospitalDetail {
   deletedAt: string | null;
 }
 
+export interface AdminHospitalPage {
+  content: AdminHospital[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
 export interface AdminHospitalCreateRequest {
   name: string;
   address: string;

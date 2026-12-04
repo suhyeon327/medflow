@@ -3,6 +3,7 @@ import type {
   AdminHospital,
   AdminHospitalCreateRequest,
   AdminHospitalDeleteResponse,
+  AdminHospitalPage,
   AdminHospitalUpdateRequest,
   HospitalDetail,
   HospitalPage,
@@ -77,11 +78,15 @@ export function createAdminHospital(
 }
 
 // 병원 관리 목록 조회
-export function getAdminHospitals(): Promise<AdminHospital[]> {
-  return apiClient<AdminHospital[]>(
+export function getAdminHospitals(
+  page: number,
+  size?: number,   // 생략하면 백엔드 기본 페이지 크기 사용
+): Promise<AdminHospitalPage> {
+  return apiClient<AdminHospitalPage>(
     {
       url: "/api/v1/admin/hospitals",
-      method: "GET"
+      method: "GET",
+      params: { page, size }
     }
   );
 }

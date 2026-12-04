@@ -18,7 +18,8 @@ const STATUS_LABEL: Record<ReservationStatus, string> = {
 };
 
 export function AdminDashboardPage() {
-  const hospitalsQuery = useAdminHospitalsQuery();
+  // 병원 수만 필요하므로 1건만 조회하고 전체 개수 사용
+  const hospitalsQuery = useAdminHospitalsQuery(0, 1);
   const usersQuery = useAdminUsersQuery({ page: 0, size: 5 });
   const reservationsQuery = useAdminReservationsQuery({ page: 0, size: 100 });
   const completedQuery = useAdminReservationsQuery({
@@ -55,7 +56,7 @@ export function AdminDashboardPage() {
       <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="총 병원 수"
-          value={`${hospitalsQuery.data?.length ?? 0}개`}
+          value={`${hospitalsQuery.data?.totalElements ?? 0}개`}
         />
         <Stat
           label="총 예약 수"

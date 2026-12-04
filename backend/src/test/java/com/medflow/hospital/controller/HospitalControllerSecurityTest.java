@@ -11,6 +11,7 @@ import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.hospital.dto.response.HospitalPageResponse;
 import com.medflow.hospital.dto.response.HospitalSummaryResponse;
+import com.medflow.hospital.dto.response.AdminHospitalPageResponse;
 import com.medflow.hospital.dto.response.AdminHospitalResponse;
 import com.medflow.hospital.entity.HospitalStatus;
 import com.medflow.hospital.service.AdminHospitalService;
@@ -134,7 +135,8 @@ class HospitalControllerSecurityTest {
 
     @Test
     void adminCanAccessHospitalManagementApi() throws Exception {
-        when(adminHospitalService.getHospitals()).thenReturn(List.of());
+        when(adminHospitalService.getHospitals(any()))
+                .thenReturn(new AdminHospitalPageResponse(List.of(), 0, 20, 0, 0));
 
         mockMvc.perform(get("/api/v1/admin/hospitals")
                         .with(user(userDetails(1L, UserRole.ADMIN))))

@@ -25,7 +25,9 @@ const STATUS_LABEL: Record<HospitalStatus, string> = {
 };
 
 export function AdminHospitalsPage() {
-  const hospitalsQuery = useAdminHospitalsQuery();
+  const [page, setPage] = useState(0);
+  const hospitalsQuery = useAdminHospitalsQuery(page);
+  const hospitals = hospitalsQuery.data?.content;
   const createMutation = useCreateAdminHospitalMutation();
   const updateMutation = useUpdateAdminHospitalMutation();
   const deleteMutation = useDeleteAdminHospitalMutation();
@@ -112,18 +114,45 @@ export function AdminHospitalsPage() {
             />
           </div>
         )}
-        {hospitalsQuery.data?.length === 0 && (
+        {hospitals?.length === 0 && (
           <p className="mt-5 rounded-lg border border-slate-200 bg-white p-8 text-center text-slate-600">
             등록된 병원이 없습니다.
           </p>
         )}
-        {hospitalsQuery.data && hospitalsQuery.data.length > 0 && (
+        {hospitals && hospitals.length > 0 && (
           <HospitalTable
-            hospitals={hospitalsQuery.data}
+            hospitals={hospitals}
             onEdit={setEditingHospital}
             onDelete={handleDelete}
             deleting={deleteMutation.isPending}
           />
+        )}
+        {hospitalsQuery.data && hospitalsQuery.data.totalPages > 1 && (
+          <nav
+            className="mt-6 flex items-center justify-center gap-3"
+            aria-label="병원 목록 페이지"
+          >
+            <button
+              type="button"
+              disabled={page === 0}
+              onClick={() => setPage((current) => current - 1)}
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
+            >
+              이전
+            </button>
+            <span className="text-sm text-slate-600">
+              {page + 1} / {hospitalsQuery.data.totalPages} · 총{" "}
+              {hospitalsQuery.data.totalElements}개
+            </span>
+            <button
+              type="button"
+              disabled={page + 1 >= hospitalsQuery.data.totalPages}
+              onClick={() => setPage((current) => current + 1)}
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
+            >
+              다음
+            </button>
+          </nav>
         )}
         {deleteMutation.isError && (
           <p role="alert" className="mt-3 text-sm text-red-700">
