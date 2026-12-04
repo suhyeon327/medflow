@@ -1,12 +1,14 @@
 package com.medflow.doctor.controller;
 
 import com.medflow.common.response.ApiResponse;
+import com.medflow.doctor.dto.request.DoctorUpdateRequest;
 import com.medflow.doctor.dto.response.AdminDoctorApproveResponse;
 import com.medflow.doctor.dto.response.AdminDoctorDetailResponse;
 import com.medflow.doctor.dto.response.AdminDoctorPageResponse;
 import com.medflow.doctor.dto.response.AdminDoctorRejectResponse;
 import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.doctor.service.AdminDoctorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -39,6 +41,15 @@ public class AdminDoctorController {
         return ApiResponse.success(
                 adminDoctorService.getDoctors(status, pageable)
         );
+    }
+
+    // 의사 정보 수정
+    @PutMapping("/{doctorId}")
+    public ApiResponse<AdminDoctorDetailResponse> updateDoctor(
+            @PathVariable Long doctorId,
+            @Valid @RequestBody DoctorUpdateRequest request
+    ) {
+        return ApiResponse.success(adminDoctorService.updateDoctor(doctorId, request));
     }
 
     // 의사 승인

@@ -97,6 +97,19 @@ public class Doctor extends BaseEntity {
         this.status = DoctorStatus.PENDING;   // 거절된 의사는 정보 수정 시 재신청
     }
 
+    // 관리자의 의사 정보 수정: 승인 주체가 직접 고치므로 상태와 관계없이 가능하고 상태는 유지
+    public void updateByAdmin(
+            Hospital hospital,
+            String name,
+            String licenseNumber,
+            String specialty
+    ) {
+        this.hospital = hospital;
+        this.name = name;
+        this.licenseNumber = licenseNumber;
+        this.specialty = specialty;
+    }
+
     // 의사 인증 취소 가능 여부
     public void cancel() {
 
