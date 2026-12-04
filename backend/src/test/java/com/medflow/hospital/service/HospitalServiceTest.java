@@ -152,7 +152,6 @@ class HospitalServiceTest {
         var doctor = doctor(hospital, "내과");
         when(doctor.getId()).thenReturn(10L);
         when(doctor.getName()).thenReturn("김의사");
-        when(doctor.getContact()).thenReturn(null);
 
         when(hospitalRepository.findByIdAndStatus(hospitalId, HospitalStatus.ACTIVE))
                 .thenReturn(Optional.of(hospital));

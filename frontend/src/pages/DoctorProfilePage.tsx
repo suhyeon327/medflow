@@ -15,7 +15,6 @@ const EMPTY_FORM: DoctorProfileUpdateRequest = {
   licenseNumber: "",
   specialty: "",
   introduction: "",
-  contact: "",
 };
 const STATUS_LABEL = {
   PENDING: "승인 대기",
@@ -40,7 +39,6 @@ export function DoctorProfilePage() {
       licenseNumber: profile.licenseNumber,
       specialty: profile.specialty ?? "",
       introduction: profile.introduction ?? "",
-      contact: profile.contact ?? "",
     });
   }, [profileQuery.data]);
 
@@ -61,7 +59,6 @@ export function DoctorProfilePage() {
       licenseNumber: form.licenseNumber.trim(),
       specialty: form.specialty.trim(),
       introduction: form.introduction.trim(),
-      contact: form.contact.trim(),
     });
   };
 
@@ -153,15 +150,6 @@ export function DoctorProfilePage() {
             maxLength={1000}
             value={form.introduction}
             onChange={(e) => setForm({ ...form, introduction: e.target.value })}
-            className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2.5"
-          />
-        </label>
-        <label className="block text-sm font-medium text-slate-700">
-          연락처
-          <input
-            maxLength={20}
-            value={form.contact}
-            onChange={(e) => setForm({ ...form, contact: e.target.value })}
             className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2.5"
           />
         </label>

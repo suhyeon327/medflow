@@ -164,8 +164,7 @@ public class UserService {
                 request.name(),
                 request.licenseNumber(),
                 request.specialty(),
-                request.introduction(),
-                request.contact()
+                request.introduction()
         );
         Doctor savedDoctor = doctorRepository.save(doctor);
 

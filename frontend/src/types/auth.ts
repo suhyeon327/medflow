@@ -31,7 +31,6 @@ export interface DoctorSignupForm {
   licenseNumber: string;
   specialty: string;
   introduction: string;
-  contact: string;
 }
 
 export type SignupRequest =

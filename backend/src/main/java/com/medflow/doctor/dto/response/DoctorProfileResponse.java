@@ -11,7 +11,6 @@ public record DoctorProfileResponse(
         String hospitalName,
         String specialty,
         String introduction,
-        String contact,
         DoctorStatus status
 ) {
 
@@ -24,7 +23,6 @@ public record DoctorProfileResponse(
                 doctor.getHospital().getName(),
                 doctor.getSpecialty(),
                 doctor.getIntroduction(),
-                doctor.getContact(),
                 doctor.getStatus()
         );
     }

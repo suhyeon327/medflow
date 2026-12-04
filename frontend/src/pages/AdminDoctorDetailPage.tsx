@@ -62,10 +62,6 @@ export function AdminDoctorDetailPage() {
           <dt className="text-sm text-slate-500">진료과</dt>
           <dd className="mt-1 font-semibold">{doctor.specialty || "-"}</dd>
         </div>
-        <div>
-          <dt className="text-sm text-slate-500">연락처</dt>
-          <dd className="mt-1 font-semibold">{doctor.contact || "-"}</dd>
-        </div>
       </dl>
       <div className="mt-7 border-t border-slate-200 pt-6">
         <h2 className="font-bold">소개</h2>

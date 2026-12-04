@@ -9,7 +9,7 @@ public record DoctorDetailResponse(
         String hospitalName,
         String specialty,
         String introduction,
-        String contact
+        String contact   // 병원 대표번호
 ) {
 
     public static DoctorDetailResponse from(Doctor doctor) {
@@ -20,7 +20,7 @@ public record DoctorDetailResponse(
                 doctor.getHospital().getName(),
                 doctor.getSpecialty(),
                 doctor.getIntroduction(),
-                doctor.getContact() != null ? doctor.getContact() : doctor.getHospital().getTel()
+                doctor.getHospital().getTel()
         );
     }
 }

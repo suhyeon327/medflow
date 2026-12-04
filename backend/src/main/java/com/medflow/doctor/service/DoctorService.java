@@ -54,8 +54,7 @@ public class DoctorService {
                 request.getName(),
                 request.getLicenseNumber(),
                 request.getSpecialty(),
-                request.getIntroduction(),
-                request.getContact()
+                request.getIntroduction()
         );
 
         return DoctorProfileResponse.from(doctor);

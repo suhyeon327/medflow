@@ -26,7 +26,4 @@ public class DoctorUpdateRequest {
 
     @Size(max = 1000)
     private String introduction;
-
-    @Size(max = 20)
-    private String contact;
 }

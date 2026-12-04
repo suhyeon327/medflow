@@ -44,9 +44,6 @@ public class Doctor extends BaseEntity {
     @Column(name = "introduction", length = 1000)
     private String introduction;
 
-    @Column(name = "contact", length = 20)
-    private String contact;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DoctorStatus status;
@@ -57,8 +54,7 @@ public class Doctor extends BaseEntity {
             String name,
             String licenseNumber,
             String specialty,
-            String introduction,
-            String contact
+            String introduction
     ) {
         this.user = user;
         this.hospital = hospital;
@@ -66,7 +62,6 @@ public class Doctor extends BaseEntity {
         this.licenseNumber = licenseNumber;
         this.specialty = specialty;
         this.introduction = introduction;
-        this.contact = contact;
         this.status = DoctorStatus.PENDING;
     }
 
@@ -76,10 +71,9 @@ public class Doctor extends BaseEntity {
             String name,
             String licenseNumber,
             String specialty,
-            String introduction,
-            String contact
+            String introduction
     ) {
-        return new Doctor(user, hospital, name, licenseNumber, specialty, introduction, contact);
+        return new Doctor(user, hospital, name, licenseNumber, specialty, introduction);
     }
 
     public static Doctor create(
@@ -88,7 +82,7 @@ public class Doctor extends BaseEntity {
             String name,
             String licenseNumber
     ) {
-        return create(user, hospital, name, licenseNumber, null, null, null);
+        return create(user, hospital, name, licenseNumber, null, null);
     }
 
     // 의사 정보 수정
@@ -97,8 +91,7 @@ public class Doctor extends BaseEntity {
             String name,
             String licenseNumber,
             String specialty,
-            String introduction,
-            String contact
+            String introduction
     ) {
         boolean certificationChanged = this.hospital != hospital
                 || !this.name.equals(name)
@@ -115,7 +108,6 @@ public class Doctor extends BaseEntity {
         }
         this.specialty = specialty;
         this.introduction = introduction;
-        this.contact = contact;
     }
 
     // 의사 인증 취소 가능 여부

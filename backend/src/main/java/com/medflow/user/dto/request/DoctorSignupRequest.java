@@ -21,9 +21,6 @@ public record DoctorSignupRequest(
         String specialty,
 
         @Size(max = 1000)
-        String introduction,
-
-        @Size(max = 20)
-        String contact
+        String introduction
 ) {
 }

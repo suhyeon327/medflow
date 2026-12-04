@@ -60,7 +60,7 @@ export function DoctorDetailPage() {
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-slate-500">연락처</dt>
+              <dt className="text-sm text-slate-500">병원 연락처</dt>
               <dd className="mt-1 font-bold">{doctorQuery.data.contact}</dd>
             </div>
           </dl>

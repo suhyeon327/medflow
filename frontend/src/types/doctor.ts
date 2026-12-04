@@ -7,10 +7,10 @@ export interface PublicDoctor {
   hospitalName: string;
   specialty: string | null;
   introduction: string | null;
-  contact: string;
+  contact: string;   // 병원 대표번호
 }
 
-export interface DoctorProfile extends PublicDoctor {
+export interface DoctorProfile extends Omit<PublicDoctor, "contact"> {
   licenseNumber: string;
   status: DoctorStatus;
 }
@@ -21,7 +21,6 @@ export interface DoctorProfileUpdateRequest {
   licenseNumber: string;
   specialty: string;
   introduction: string;
-  contact: string;
 }
 
 export interface DoctorSchedule {

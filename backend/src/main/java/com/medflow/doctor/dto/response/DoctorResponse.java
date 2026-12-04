@@ -14,7 +14,7 @@ public class DoctorResponse {
     private String hospitalName;
     private String specialty;
     private String introduction;
-    private String contact;
+    private String contact;   // 병원 대표번호
 
     public static DoctorResponse from(Doctor doctor) {
         return DoctorResponse.builder()
@@ -24,9 +24,7 @@ public class DoctorResponse {
                 .hospitalName(doctor.getHospital().getName())
                 .specialty(doctor.getSpecialty())
                 .introduction(doctor.getIntroduction())
-                .contact(doctor.getContact() != null
-                        ? doctor.getContact()
-                        : doctor.getHospital().getTel())
+                .contact(doctor.getHospital().getTel())
                 .build();
     }
 }

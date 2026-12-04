@@ -96,7 +96,6 @@ class DoctorServiceTest {
 
         assertThat(response.specialty()).isEqualTo("내과");
         assertThat(response.introduction()).isEqualTo("환자 중심 진료");
-        assertThat(response.contact()).isEqualTo("02-1234-5678");
     }
 
     @Test
@@ -310,7 +309,6 @@ class DoctorServiceTest {
         ReflectionTestUtils.setField(request, "licenseNumber", licenseNumber);
         ReflectionTestUtils.setField(request, "specialty", "내과");
         ReflectionTestUtils.setField(request, "introduction", "환자 중심 진료");
-        ReflectionTestUtils.setField(request, "contact", "02-1234-5678");
         return request;
     }
 

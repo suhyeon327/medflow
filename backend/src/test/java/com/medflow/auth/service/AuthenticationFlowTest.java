@@ -582,7 +582,6 @@ class AuthenticationFlowTest {
         when(doctorRequest.licenseNumber()).thenReturn("123456");
         when(doctorRequest.specialty()).thenReturn("INTERNAL_MEDICINE");
         when(doctorRequest.introduction()).thenReturn("내과 진료를 담당합니다.");
-        when(doctorRequest.contact()).thenReturn("02-1234-5678");
 
         return request;
     }

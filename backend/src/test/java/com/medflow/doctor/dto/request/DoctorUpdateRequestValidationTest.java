@@ -13,26 +13,25 @@ class DoctorUpdateRequestValidationTest {
 
     @Test
     void 문자열이_컬럼_최대_길이면_Validation을_통과한다() {
-        DoctorUpdateRequest request = request(50, 30, 100, 1000, 20);
+        DoctorUpdateRequest request = request(50, 30, 100, 1000);
 
         assertThat(validator.validate(request)).isEmpty();
     }
 
     @Test
     void 문자열이_컬럼_최대_길이를_초과하면_Validation에_실패한다() {
-        DoctorUpdateRequest request = request(51, 31, 101, 1001, 21);
+        DoctorUpdateRequest request = request(51, 31, 101, 1001);
 
         assertThat(validator.validate(request))
                 .extracting(violation -> violation.getPropertyPath().toString())
-                .contains("name", "licenseNumber", "specialty", "introduction", "contact");
+                .contains("name", "licenseNumber", "specialty", "introduction");
     }
 
     private DoctorUpdateRequest request(
             int nameLength,
             int licenseNumberLength,
             int specialtyLength,
-            int introductionLength,
-            int contactLength
+            int introductionLength
     ) {
         DoctorUpdateRequest request = new DoctorUpdateRequest();
         ReflectionTestUtils.setField(request, "hospitalId", 1L);
@@ -40,7 +39,6 @@ class DoctorUpdateRequestValidationTest {
         ReflectionTestUtils.setField(request, "licenseNumber", "L".repeat(licenseNumberLength));
         ReflectionTestUtils.setField(request, "specialty", "가".repeat(specialtyLength));
         ReflectionTestUtils.setField(request, "introduction", "가".repeat(introductionLength));
-        ReflectionTestUtils.setField(request, "contact", "1".repeat(contactLength));
         return request;
     }
 }

@@ -128,19 +128,6 @@ export function DoctorInfoStep({
           className="mt-2 w-full resize-y rounded-md border border-slate-300 px-3 py-2.5"
         />
       </label>
-      <label className="block text-sm font-medium">
-        연락처
-        <input
-          type="tel"
-          maxLength={20}
-          value={form.contact}
-          onChange={(event) =>
-            onChange({ ...form, contact: event.target.value })
-          }
-          placeholder="02-1234-5678"
-          className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2.5"
-        />
-      </label>
       {errorMessage && (
         <p
           role="alert"
