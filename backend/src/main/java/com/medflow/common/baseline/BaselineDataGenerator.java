@@ -138,7 +138,7 @@ public class BaselineDataGenerator implements ApplicationRunner {
     }
 
     private void insertDoctors() {
-        String sql = "insert into doctors (id, user_id, hospital_id, name, license_number, specialty, introduction, status, created_at, updated_at, deleted_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, null)";
+        String sql = "insert into doctors (id, user_id, hospital_id, name, license_number, specialty, status, created_at, updated_at, deleted_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, null)";
         String[] specialties = {"내과", "외과", "소아청소년과", "정형외과", "피부과", "이비인후과", "신경과", "가정의학과"};
         batch(sql, DOCTOR_COUNT, (ps, i) -> {
             LocalDateTime created = createdAt(i, DOCTOR_COUNT);
@@ -148,10 +148,9 @@ public class BaselineDataGenerator implements ApplicationRunner {
             ps.setString(4, i == 1 ? "기준 의사" : "의사 " + i);
             ps.setString(5, "MF-LIC-" + String.format("%08d", i));
             ps.setString(6, specialties[(i - 1) % specialties.length]);
-            ps.setString(7, "Baseline 조회 성능 측정을 위한 의료진 소개 " + i);
-            ps.setString(8, i % 50 == 0 ? "PENDING" : i % 97 == 0 ? "REJECTED" : "ACTIVE");
+            ps.setString(7, i % 50 == 0 ? "PENDING" : i % 97 == 0 ? "REJECTED" : "ACTIVE");
+            ps.setTimestamp(8, Timestamp.valueOf(created));
             ps.setTimestamp(9, Timestamp.valueOf(created));
-            ps.setTimestamp(10, Timestamp.valueOf(created));
         });
     }
 

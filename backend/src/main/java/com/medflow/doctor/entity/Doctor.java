@@ -41,9 +41,6 @@ public class Doctor extends BaseEntity {
     @Column(name = "specialty", length = 100)
     private String specialty;
 
-    @Column(name = "introduction", length = 1000)
-    private String introduction;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DoctorStatus status;
@@ -53,15 +50,13 @@ public class Doctor extends BaseEntity {
             Hospital hospital,
             String name,
             String licenseNumber,
-            String specialty,
-            String introduction
+            String specialty
     ) {
         this.user = user;
         this.hospital = hospital;
         this.name = name;
         this.licenseNumber = licenseNumber;
         this.specialty = specialty;
-        this.introduction = introduction;
         this.status = DoctorStatus.PENDING;
     }
 
@@ -70,10 +65,9 @@ public class Doctor extends BaseEntity {
             Hospital hospital,
             String name,
             String licenseNumber,
-            String specialty,
-            String introduction
+            String specialty
     ) {
-        return new Doctor(user, hospital, name, licenseNumber, specialty, introduction);
+        return new Doctor(user, hospital, name, licenseNumber, specialty);
     }
 
     public static Doctor create(
@@ -82,32 +76,25 @@ public class Doctor extends BaseEntity {
             String name,
             String licenseNumber
     ) {
-        return create(user, hospital, name, licenseNumber, null, null);
+        return create(user, hospital, name, licenseNumber, null);
     }
 
-    // 의사 정보 수정
+    // 의사 정보 수정: 승인된 정보는 변경할 수 없으므로 승인 대기 또는 거절 상태에서만 가능
     public void update(
             Hospital hospital,
             String name,
             String licenseNumber,
-            String specialty,
-            String introduction
+            String specialty
     ) {
-        boolean certificationChanged = this.hospital != hospital
-                || !this.name.equals(name)
-                || !this.licenseNumber.equals(licenseNumber);
-
-        if (this.status != DoctorStatus.PENDING && certificationChanged) {
+        if (this.status != DoctorStatus.PENDING && this.status != DoctorStatus.REJECTED) {
             throw new BusinessException(ErrorCode.INVALID_DOCTOR_STATUS);
         }
 
-        if (this.status == DoctorStatus.PENDING) {
-            this.hospital = hospital;
-            this.name = name;
-            this.licenseNumber = licenseNumber;
-        }
+        this.hospital = hospital;
+        this.name = name;
+        this.licenseNumber = licenseNumber;
         this.specialty = specialty;
-        this.introduction = introduction;
+        this.status = DoctorStatus.PENDING;   // 거절된 의사는 정보 수정 시 재신청
     }
 
     // 의사 인증 취소 가능 여부

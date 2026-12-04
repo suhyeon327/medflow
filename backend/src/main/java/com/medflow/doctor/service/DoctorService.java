@@ -53,8 +53,7 @@ public class DoctorService {
                 hospital,
                 request.getName(),
                 request.getLicenseNumber(),
-                request.getSpecialty(),
-                request.getIntroduction()
+                request.getSpecialty()
         );
 
         return DoctorProfileResponse.from(doctor);

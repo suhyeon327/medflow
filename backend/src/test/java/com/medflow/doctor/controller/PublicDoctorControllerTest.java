@@ -55,7 +55,6 @@ class PublicDoctorControllerTest {
                 10L,
                 "메드플로우 병원",
                 "내과",
-                "환자 중심 진료를 제공합니다.",
                 "02-1234-5678"
         );
 

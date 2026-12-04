@@ -581,7 +581,6 @@ class AuthenticationFlowTest {
         when(doctorRequest.name()).thenReturn("김의사");
         when(doctorRequest.licenseNumber()).thenReturn("123456");
         when(doctorRequest.specialty()).thenReturn("INTERNAL_MEDICINE");
-        when(doctorRequest.introduction()).thenReturn("내과 진료를 담당합니다.");
 
         return request;
     }

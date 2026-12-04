@@ -14,12 +14,19 @@ const EMPTY_FORM: DoctorProfileUpdateRequest = {
   name: "",
   licenseNumber: "",
   specialty: "",
-  introduction: "",
 };
 const STATUS_LABEL = {
   PENDING: "승인 대기",
   ACTIVE: "승인 완료",
   REJECTED: "승인 거절",
+} as const;
+// 상태별 안내 문구
+const STATUS_NOTICE = {
+  PENDING: "관리자 승인 전까지 의사 정보를 수정할 수 있습니다.",
+  ACTIVE:
+    "승인된 의사 정보는 변경할 수 없습니다. 변경이 필요하면 관리자에게 문의해 주세요.",
+  REJECTED:
+    "의사 인증이 거절되었습니다. 정보를 수정해 저장하면 다시 승인을 요청합니다.",
 } as const;
 
 export function DoctorProfilePage() {
@@ -38,7 +45,6 @@ export function DoctorProfilePage() {
       name: profile.doctorName,
       licenseNumber: profile.licenseNumber,
       specialty: profile.specialty ?? "",
-      introduction: profile.introduction ?? "",
     });
   }, [profileQuery.data]);
 
@@ -51,6 +57,9 @@ export function DoctorProfilePage() {
       />
     );
 
+  const status = profileQuery.data.status;
+  const editable = status !== "ACTIVE";   // 승인 완료 후에는 수정 불가
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     updateMutation.mutate({
@@ -58,7 +67,6 @@ export function DoctorProfilePage() {
       name: form.name.trim(),
       licenseNumber: form.licenseNumber.trim(),
       specialty: form.specialty.trim(),
-      introduction: form.introduction.trim(),
     });
   };
 
@@ -67,10 +75,20 @@ export function DoctorProfilePage() {
       <div className="flex items-start justify-between gap-4">
         <h1 className="text-2xl font-bold">내 프로필</h1>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold">
-          {STATUS_LABEL[profileQuery.data.status]}
+          {STATUS_LABEL[status]}
         </span>
       </div>
-      <form className="mt-8 space-y-5" onSubmit={submit}>
+      <p
+        className={`mt-6 rounded-md p-3 text-sm ${
+          status === "REJECTED"
+            ? "bg-red-50 text-red-700"
+            : "bg-slate-50 text-slate-600"
+        }`}
+      >
+        {STATUS_NOTICE[status]}
+      </p>
+      <form className="mt-6" onSubmit={submit}>
+        <fieldset disabled={!editable} className="space-y-5">
         <label className="block text-sm font-medium text-slate-700">
           이름
           <input
@@ -137,26 +155,18 @@ export function DoctorProfilePage() {
         <label className="block text-sm font-medium text-slate-700">
           진료과
           <input
+            required
             maxLength={100}
             value={form.specialty}
             onChange={(e) => setForm({ ...form, specialty: e.target.value })}
             className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2.5"
           />
         </label>
-        <label className="block text-sm font-medium text-slate-700">
-          소개
-          <textarea
-            rows={5}
-            maxLength={1000}
-            value={form.introduction}
-            onChange={(e) => setForm({ ...form, introduction: e.target.value })}
-            className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2.5"
-          />
-        </label>
+        </fieldset>
         {updateMutation.isError && (
           <p
             role="alert"
-            className="rounded-md bg-red-50 p-3 text-sm text-red-700"
+            className="mt-5 rounded-md bg-red-50 p-3 text-sm text-red-700"
           >
             {getApiErrorMessage(updateMutation.error)}
           </p>
@@ -164,17 +174,23 @@ export function DoctorProfilePage() {
         {updateMutation.isSuccess && (
           <p
             role="status"
-            className="rounded-md bg-green-50 p-3 text-sm text-green-700"
+            className="mt-5 rounded-md bg-green-50 p-3 text-sm text-green-700"
           >
-            프로필이 수정되었습니다.
+            저장되었습니다. 관리자 승인을 기다려 주세요.
           </p>
         )}
-        <button
-          disabled={updateMutation.isPending || hospitalsQuery.isPending}
-          className="w-full rounded-md bg-blue-600 px-4 py-2.5 font-semibold text-white disabled:opacity-60"
-        >
-          {updateMutation.isPending ? "저장 중..." : "프로필 저장"}
-        </button>
+        {editable && (
+          <button
+            disabled={updateMutation.isPending || hospitalsQuery.isPending}
+            className="mt-5 w-full rounded-md bg-blue-600 px-4 py-2.5 font-semibold text-white disabled:opacity-60"
+          >
+            {updateMutation.isPending
+              ? "저장 중..."
+              : status === "REJECTED"
+                ? "수정 후 재신청"
+                : "프로필 저장"}
+          </button>
+        )}
       </form>
     </section>
   );

@@ -38,7 +38,7 @@ export function DoctorDetailPage() {
       >
         ← 병원 상세
       </Link>
-      <div className="mt-8 grid gap-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm lg:grid-cols-[1fr_1.4fr]">
+      <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div>
           <p className="text-sm font-bold text-blue-600">
             {doctorQuery.data.specialty || "진료과 정보 없음"}
@@ -64,12 +64,6 @@ export function DoctorDetailPage() {
               <dd className="mt-1 font-bold">{doctorQuery.data.contact}</dd>
             </div>
           </dl>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-7">
-          <h2 className="text-xl font-extrabold">의사 소개</h2>
-          <p className="mt-5 whitespace-pre-wrap leading-7 text-slate-600">
-            {doctorQuery.data.introduction || "등록된 소개가 없습니다."}
-          </p>
         </div>
       </div>
       <ScheduleBookingSection doctorId={doctorId} />

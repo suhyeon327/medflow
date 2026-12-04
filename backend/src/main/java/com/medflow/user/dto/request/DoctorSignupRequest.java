@@ -18,9 +18,6 @@ public record DoctorSignupRequest(
 
         @NotBlank(message = "전문과목은 필수입니다.")
         @Size(max = 100)
-        String specialty,
-
-        @Size(max = 1000)
-        String introduction
+        String specialty
 ) {
 }

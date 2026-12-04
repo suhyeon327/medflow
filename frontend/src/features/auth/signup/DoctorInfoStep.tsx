@@ -116,18 +116,6 @@ export function DoctorInfoStep({
           className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2.5"
         />
       </label>
-      <label className="block text-sm font-medium">
-        소개
-        <textarea
-          maxLength={1000}
-          rows={4}
-          value={form.introduction}
-          onChange={(event) =>
-            onChange({ ...form, introduction: event.target.value })
-          }
-          className="mt-2 w-full resize-y rounded-md border border-slate-300 px-3 py-2.5"
-        />
-      </label>
       {errorMessage && (
         <p
           role="alert"

@@ -36,7 +36,6 @@ const INITIAL_DOCTOR: DoctorSignupForm = {
   name: "",
   licenseNumber: "",
   specialty: "",
-  introduction: "",
 };
 
 function getSignupErrorMessage(error: unknown): string {
@@ -108,7 +107,6 @@ export function SignupPage() {
           name: doctorForm.name.trim(),
           licenseNumber: doctorForm.licenseNumber.trim(),
           specialty: doctorForm.specialty.trim(),
-          introduction: doctorForm.introduction.trim(),
         },
       };
     }

@@ -21,9 +21,7 @@ public class DoctorUpdateRequest {
     @Size(max = 30)
     private String licenseNumber;
 
+    @NotBlank
     @Size(max = 100)
     private String specialty;
-
-    @Size(max = 1000)
-    private String introduction;
 }

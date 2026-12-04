@@ -120,9 +120,6 @@ export function HospitalDetailPage() {
                 <p className="mt-3 text-sm font-semibold text-slate-700">
                   ☎ {doctor.contact}
                 </p>
-                <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-slate-500">
-                  {doctor.introduction || ""}
-                </p>
                 <Link
                   to={DOCTOR_DETAIL_PATH(doctor.doctorId)}
                   className="mt-6 block rounded-lg border border-blue-200 py-2.5 text-center text-sm font-bold text-blue-600 hover:bg-blue-50"

@@ -82,20 +82,39 @@ class DoctorServiceTest {
         assertThat(response.licenseNumber()).isEqualTo("LICENSE-002");
         assertThat(response.hospitalId()).isEqualTo(20L);
         assertThat(response.specialty()).isEqualTo("내과");
+        assertThat(response.status()).isEqualTo(DoctorStatus.PENDING);
     }
 
     @Test
-    void updateDoctorProfile_allowsActiveDoctorToUpdateNonCertificationFields() {
+    void updateDoctorProfile_rejectsSpecialtyChangeAfterApproval() {
         Hospital hospital = hospital(10L, "메드플로우 병원");
         Doctor doctor = doctor(1L, hospital, DoctorStatus.ACTIVE);
         DoctorUpdateRequest request = updateRequest(10L, "홍길동", "LICENSE-001");
         when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
         when(hospitalRepository.findById(10L)).thenReturn(Optional.of(hospital));
 
+        assertError(ErrorCode.INVALID_DOCTOR_STATUS,
+                () -> doctorService.updateDoctorProfile(100L, request));
+        assertThat(doctor.getSpecialty()).isNull();
+        assertThat(doctor.getStatus()).isEqualTo(DoctorStatus.ACTIVE);
+    }
+
+    @Test
+    void updateDoctorProfile_resubmitsRejectedDoctor() {
+        Hospital oldHospital = hospital(10L, "기존 병원");
+        Hospital newHospital = hospital(20L, "변경 병원");
+        Doctor doctor = doctor(1L, oldHospital, DoctorStatus.REJECTED);
+        DoctorUpdateRequest request = updateRequest(20L, "김의사", "LICENSE-002");
+        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(hospitalRepository.findById(20L)).thenReturn(Optional.of(newHospital));
+
         DoctorProfileResponse response = doctorService.updateDoctorProfile(100L, request);
 
+        assertThat(response.doctorName()).isEqualTo("김의사");
+        assertThat(response.licenseNumber()).isEqualTo("LICENSE-002");
+        assertThat(response.hospitalId()).isEqualTo(20L);
         assertThat(response.specialty()).isEqualTo("내과");
-        assertThat(response.introduction()).isEqualTo("환자 중심 진료");
+        assertThat(response.status()).isEqualTo(DoctorStatus.PENDING);
     }
 
     @Test
@@ -308,7 +327,6 @@ class DoctorServiceTest {
         ReflectionTestUtils.setField(request, "name", name);
         ReflectionTestUtils.setField(request, "licenseNumber", licenseNumber);
         ReflectionTestUtils.setField(request, "specialty", "내과");
-        ReflectionTestUtils.setField(request, "introduction", "환자 중심 진료");
         return request;
     }
 

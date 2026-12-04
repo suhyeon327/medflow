@@ -115,7 +115,7 @@ class DoctorRepositoryTest {
 
         Doctor doctor = Doctor.create(
                 user, hospital, "의사" + sequence, "PROJECTION-LICENSE-" + sequence,
-                specialty, null
+                specialty
         );
         entityManager.persist(doctor);
         return doctor;

@@ -63,12 +63,6 @@ export function AdminDoctorDetailPage() {
           <dd className="mt-1 font-semibold">{doctor.specialty || "-"}</dd>
         </div>
       </dl>
-      <div className="mt-7 border-t border-slate-200 pt-6">
-        <h2 className="font-bold">소개</h2>
-        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-          {doctor.introduction || "등록된 소개가 없습니다."}
-        </p>
-      </div>
       {decisionMutation.isError && (
         <p
           role="alert"

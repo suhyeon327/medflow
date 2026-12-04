@@ -163,8 +163,7 @@ public class UserService {
                 hospital,
                 request.name(),
                 request.licenseNumber(),
-                request.specialty(),
-                request.introduction()
+                request.specialty()
         );
         Doctor savedDoctor = doctorRepository.save(doctor);
 

@@ -6,7 +6,6 @@ export interface PublicDoctor {
   hospitalId: number;
   hospitalName: string;
   specialty: string | null;
-  introduction: string | null;
   contact: string;   // 병원 대표번호
 }
 
@@ -20,7 +19,6 @@ export interface DoctorProfileUpdateRequest {
   name: string;
   licenseNumber: string;
   specialty: string;
-  introduction: string;
 }
 
 export interface DoctorSchedule {

@@ -8,7 +8,6 @@ public record DoctorDetailResponse(
         Long hospitalId,
         String hospitalName,
         String specialty,
-        String introduction,
         String contact   // 병원 대표번호
 ) {
 
@@ -19,7 +18,6 @@ public record DoctorDetailResponse(
                 doctor.getHospital().getId(),
                 doctor.getHospital().getName(),
                 doctor.getSpecialty(),
-                doctor.getIntroduction(),
                 doctor.getHospital().getTel()
         );
     }
