@@ -44,6 +44,19 @@ class HospitalRepositoryTest {
     }
 
     @Test
+    void findAllByStatus_sortsByNameRegardlessOfInsertionOrder() {
+        // 이름은 가장 앞이지만 가장 나중에 저장한 병원
+        Hospital firstByName = save("Aaa 가나다 병원", "대구시 중구", "대구", HospitalStatus.ACTIVE);
+
+        var hospitals = hospitalRepository.findAllByStatus(
+                HospitalStatus.ACTIVE,
+                PageRequest.of(0, 20)
+        ).getContent();
+
+        assertThat(hospitals).containsExactly(firstByName, seoulHospital, busanHospital);
+    }
+
+    @Test
     void searchByStatusAndKeyword_searchesNameCaseInsensitively() {
         var hospitals = hospitalRepository.searchByStatusAndKeyword(
                 HospitalStatus.ACTIVE,

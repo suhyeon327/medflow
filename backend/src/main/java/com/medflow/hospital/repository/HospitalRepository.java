@@ -22,8 +22,16 @@ public interface HospitalRepository extends JpaRepository<Hospital, Long> {
     @Query("select h from Hospital h where h.id = :hospitalId")
     Optional<Hospital> findByIdForUpdate(@Param("hospitalId") Long hospitalId);
 
-    // 운영중인 병원만 조회
-    Page<Hospital> findAllByStatus(HospitalStatus status, Pageable pageable);
+    // 상태에 해당하는 병원을 이름순으로 조회 (검색 조회와 같은 정렬 기준)
+    @Query("""
+            select h from Hospital h
+            where h.status = :status
+            order by h.name asc
+            """)
+    Page<Hospital> findAllByStatus(
+            @Param("status") HospitalStatus status,
+            Pageable pageable
+    );
 
     // 병원명 또는 지역에 검색어가 포함된 병원을 이름순으로 조회
     @Query("""
