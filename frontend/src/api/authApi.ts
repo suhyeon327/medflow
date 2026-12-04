@@ -10,7 +10,7 @@ import { apiClient, reissueTokens } from "./apiClient";
 
 export function signup(request: SignupRequest): Promise<SignupResponse> {
   return apiClient<SignupResponse>(
-    { url: "/api/v1/auth/signup", method: "POST", data: request },
+    { url: "/api/v1/users", method: "POST", data: request },
     false,
   );
 }

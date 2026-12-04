@@ -1,5 +1,6 @@
-package com.medflow.registration.service;
+package com.medflow.user.service;
 
+import com.medflow.auth.token.service.RefreshTokenService;
 import com.medflow.common.exception.BusinessException;
 import com.medflow.common.exception.ErrorCode;
 import com.medflow.doctor.entity.Doctor;
@@ -8,10 +9,12 @@ import com.medflow.hospital.entity.Hospital;
 import com.medflow.hospital.repository.HospitalRepository;
 import com.medflow.patient.entity.Patient;
 import com.medflow.patient.repository.PatientRepository;
-import com.medflow.registration.dto.request.DoctorSignupRequest;
-import com.medflow.registration.dto.request.PatientSignupRequest;
-import com.medflow.registration.dto.request.SignupRequest;
-import com.medflow.registration.dto.response.SignupResponse;
+import com.medflow.user.dto.request.DoctorSignupRequest;
+import com.medflow.user.dto.request.PatientSignupRequest;
+import com.medflow.user.dto.request.SignupRequest;
+import com.medflow.user.dto.request.WithdrawRequest;
+import com.medflow.user.dto.response.SignupResponse;
+import com.medflow.user.dto.response.WithdrawResponse;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.repository.UserRepository;
@@ -23,13 +26,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class RegistrationService {
+public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
     private final HospitalRepository hospitalRepository;
+    private final RefreshTokenService refreshTokenService;
 
     // 회원가입
     public SignupResponse signup(SignupRequest request) {
@@ -81,6 +85,32 @@ public class RegistrationService {
             // 의사인 경우
             return signupDoctor(savedUser, hospital, request.doctor());
         }
+    }
+
+    // 회원탈퇴
+    public WithdrawResponse withdraw(Long userId, WithdrawRequest request) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        // 탈퇴 요청 비밀번호가 현재 사용자의 비밀번호와 일치하는지 확인
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new BusinessException(ErrorCode.INVALID_PASSWORD);
+        }
+
+        user.withdraw();
+
+        // 환자 프로필은 선택 정보이므로 존재하는 경우에만 함께 탈퇴 처리
+        patientRepository.findByUserId(userId)
+                .ifPresent(Patient::softDelete);
+
+        // 의사 프로필도 존재하는 경우 함께 탈퇴 처리
+        doctorRepository.findByUserId(userId)
+                .ifPresent(Doctor::softDelete);
+
+        refreshTokenService.revokeAll(userId);
+
+        return WithdrawResponse.from(user);
     }
 
     // 역할과 전달된 프로필 정보 일치 여부 확인

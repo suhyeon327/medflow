@@ -1,4 +1,4 @@
-package com.medflow.registration.dto.request;
+package com.medflow.user.dto.request;
 
 import com.medflow.user.entity.UserRole;
 import jakarta.validation.constraints.Email;

@@ -3,11 +3,11 @@ package com.medflow.auth.service;
 import com.medflow.auth.dto.request.LoginRequest;
 import com.medflow.auth.dto.request.LogoutRequest;
 import com.medflow.auth.dto.request.ReissueRequest;
-import com.medflow.registration.dto.request.SignupRequest;
+import com.medflow.user.dto.request.SignupRequest;
 import com.medflow.auth.dto.response.TokenResponse;
-import com.medflow.registration.dto.response.SignupResponse;
-import com.medflow.registration.dto.request.PatientSignupRequest;
-import com.medflow.registration.dto.request.DoctorSignupRequest;
+import com.medflow.user.dto.response.SignupResponse;
+import com.medflow.user.dto.request.PatientSignupRequest;
+import com.medflow.user.dto.request.DoctorSignupRequest;
 import com.medflow.security.jwt.JwtTokenGenerator;
 import com.medflow.security.jwt.JwtTokenParser;
 import com.medflow.common.exception.BusinessException;
@@ -25,9 +25,8 @@ import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
 import com.medflow.user.repository.UserRepository;
-import com.medflow.registration.service.RegistrationService;
 import com.medflow.user.dto.request.WithdrawRequest;
-import com.medflow.user.service.UserAccountService;
+import com.medflow.user.service.UserService;
 import com.medflow.auth.token.service.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -91,22 +90,18 @@ class AuthenticationFlowTest {
     @Mock
     private HospitalRepository hospitalRepository;
 
-    private RegistrationService registrationService;
+    private UserService userService;
     private AuthService authenticationService;
     private RefreshTokenService refreshTokenService;
-    private UserAccountService userAccountService;
 
     @BeforeEach
     void setUp() {
-        registrationService = new RegistrationService(
-                userRepository, passwordEncoder, patientRepository, doctorRepository, hospitalRepository
-        );
         refreshTokenService = new RefreshTokenService(
                 userRepository, refreshTokenRepository, jwtGenerator, jwtProvider
         );
         authenticationService = new AuthService(authenticationManager, refreshTokenService);
-        userAccountService = new UserAccountService(
-                userRepository, passwordEncoder, patientRepository, doctorRepository, refreshTokenService
+        userService = new UserService(
+                userRepository, passwordEncoder, patientRepository, doctorRepository, hospitalRepository, refreshTokenService
         );
     }
 
@@ -125,7 +120,7 @@ class AuthenticationFlowTest {
         when(patientRepository.save(any(Patient.class))).thenReturn(savedPatient);
         when(savedPatient.getId()).thenReturn(10L);
 
-        SignupResponse response = registrationService.signup(request);
+        SignupResponse response = userService.signup(request);
 
         assertThat(response.email()).isEqualTo("patient@example.com");
         assertThat(response.role()).isEqualTo(UserRole.PATIENT);
@@ -150,7 +145,7 @@ class AuthenticationFlowTest {
         when(savedUser.getRole()).thenReturn(UserRole.DOCTOR);
         when(doctorRepository.save(any(Doctor.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        SignupResponse response = registrationService.signup(request);
+        SignupResponse response = userService.signup(request);
 
         assertThat(response.email()).isEqualTo("doctor@example.com");
         assertThat(response.role()).isEqualTo(UserRole.DOCTOR);
@@ -165,7 +160,7 @@ class AuthenticationFlowTest {
         SignupRequest request = patientSignupRequest();
         when(userRepository.existsByEmail("patient@example.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.EMAIL_ALREADY_EXISTS);
@@ -176,7 +171,7 @@ class AuthenticationFlowTest {
         SignupRequest request = mock(SignupRequest.class);
         when(request.role()).thenReturn(UserRole.ADMIN);
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(com.medflow.common.exception.ErrorCode.INVALID_SIGNUP_ROLE);
@@ -187,7 +182,7 @@ class AuthenticationFlowTest {
         SignupRequest request = mock(SignupRequest.class);
         when(request.role()).thenReturn(UserRole.PATIENT);
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
     }
 
@@ -196,7 +191,7 @@ class AuthenticationFlowTest {
         SignupRequest request = patientSignupRequest();
         when(request.doctor()).thenReturn(mock(DoctorSignupRequest.class));
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
     }
 
@@ -205,7 +200,7 @@ class AuthenticationFlowTest {
         SignupRequest request = mock(SignupRequest.class);
         when(request.role()).thenReturn(UserRole.DOCTOR);
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
     }
 
@@ -214,7 +209,7 @@ class AuthenticationFlowTest {
         SignupRequest request = doctorSignupRequest();
         when(request.patient()).thenReturn(mock(PatientSignupRequest.class));
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
     }
 
@@ -223,7 +218,7 @@ class AuthenticationFlowTest {
         SignupRequest request = doctorSignupRequest();
         when(hospitalRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
         verify(userRepository, never()).save(any(User.class));
     }
@@ -234,7 +229,7 @@ class AuthenticationFlowTest {
         when(hospitalRepository.findById(1L)).thenReturn(Optional.of(mock(Hospital.class)));
         when(doctorRepository.existsByLicenseNumber("123456")).thenReturn(true);
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
         verify(userRepository, never()).save(any(User.class));
     }
@@ -248,7 +243,7 @@ class AuthenticationFlowTest {
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
         when(patientRepository.existsByUserId(1L)).thenReturn(true);
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
         verify(patientRepository, never()).save(any(Patient.class));
     }
@@ -262,7 +257,7 @@ class AuthenticationFlowTest {
         when(patientRepository.save(any(Patient.class)))
                 .thenThrow(new IllegalStateException("프로필 저장 실패"));
 
-        assertThatThrownBy(() -> registrationService.signup(request))
+        assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(IllegalStateException.class);
         verify(userRepository).save(any(User.class));
     }
@@ -510,7 +505,7 @@ class AuthenticationFlowTest {
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(true);
         when(patientRepository.findByUserId(userId)).thenReturn(Optional.of(patient));
 
-        userAccountService.withdraw(userId, request);
+        userService.withdraw(userId, request);
 
         assertThat(user.getStatus()).isEqualTo(UserStatus.WITHDRAWN);
         verify(patient).softDelete();
@@ -529,7 +524,7 @@ class AuthenticationFlowTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(false);
 
-        assertThatThrownBy(() -> userAccountService.withdraw(userId, request))
+        assertThatThrownBy(() -> userService.withdraw(userId, request))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.INVALID_PASSWORD);
@@ -552,7 +547,7 @@ class AuthenticationFlowTest {
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(true);
         when(patientRepository.findByUserId(userId)).thenReturn(Optional.empty());
 
-        userAccountService.withdraw(userId, request);
+        userService.withdraw(userId, request);
 
         assertThat(user.getStatus()).isEqualTo(UserStatus.WITHDRAWN);
         verify(refreshTokenRepository).deleteByUserId(userId);

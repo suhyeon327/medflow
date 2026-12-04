@@ -1,8 +1,8 @@
-package com.medflow.registration.controller;
+package com.medflow.user.controller;
 
 import com.medflow.common.exception.GlobalExceptionHandler;
-import com.medflow.registration.dto.response.SignupResponse;
-import com.medflow.registration.service.RegistrationService;
+import com.medflow.user.dto.response.SignupResponse;
+import com.medflow.user.service.UserService;
 import com.medflow.user.entity.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,19 +17,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class RegistrationControllerTest {
+class UserControllerTest {
 
-    private RegistrationService registrationService;
+    private UserService userService;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        registrationService = mock(RegistrationService.class);
+        userService = mock(UserService.class);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
 
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new RegistrationController(registrationService))
+                .standaloneSetup(new UserController(userService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
                 .build();
@@ -37,11 +37,11 @@ class RegistrationControllerTest {
 
     @Test
     void signup_withPatientInformation_returnsSuccess() throws Exception {
-        when(registrationService.signup(any())).thenReturn(
+        when(userService.signup(any())).thenReturn(
                 new SignupResponse(1L, "patient@example.com", UserRole.PATIENT, 10L, null)
         );
 
-        mockMvc.perform(post("/api/v1/auth/signup")
+        mockMvc.perform(post("/api/v1/users")
                         .contentType("application/json")
                         .content("""
                                 {
@@ -63,7 +63,7 @@ class RegistrationControllerTest {
 
     @Test
     void signup_withInvalidNestedPatientInformation_returnsBadRequest() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/signup")
+        mockMvc.perform(post("/api/v1/users")
                         .contentType("application/json")
                         .content("""
                                 {
@@ -83,7 +83,7 @@ class RegistrationControllerTest {
 
     @Test
     void signup_withUndefinedRole_returnsBadRequest() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/signup")
+        mockMvc.perform(post("/api/v1/users")
                         .contentType("application/json")
                         .content("""
                                 {

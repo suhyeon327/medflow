@@ -10,8 +10,8 @@ import com.medflow.security.handler.CustomAuthenticationEntryPoint;
 import com.medflow.security.jwt.JwtTokenParser;
 import com.medflow.security.principal.UserPrincipal;
 import com.medflow.security.principal.UserPrincipalService;
-import com.medflow.user.controller.UserAccountController;
-import com.medflow.user.service.UserAccountService;
+import com.medflow.user.controller.UserController;
+import com.medflow.user.service.UserService;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import org.junit.jupiter.api.Test;
@@ -41,10 +41,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest({AuthController.class, UserAccountController.class, AuthSecurityTest.RoleProtectedController.class, AuthSecurityTest.AdminWithoutPreAuthorizeController.class})
+@WebMvcTest({AuthController.class, UserController.class, AuthSecurityTest.RoleProtectedController.class, AuthSecurityTest.AdminWithoutPreAuthorizeController.class})
 @ContextConfiguration(classes = {
         AuthController.class,
-        UserAccountController.class,
+        UserController.class,
         AuthSecurityTest.RoleProtectedController.class,
         AuthSecurityTest.AdminWithoutPreAuthorizeController.class,
         SecurityConfig.class,
@@ -61,7 +61,7 @@ class AuthSecurityTest {
     private AuthService authenticationService;
 
     @MockitoBean
-    private UserAccountService userAccountService;
+    private UserService userService;
 
     @MockitoBean
     private JwtTokenParser jwtTokenParser;
@@ -79,6 +79,22 @@ class AuthSecurityTest {
                 .andExpect(jsonPath("$.error.code").value("AUTH_007"));
     }
 
+    // 회원가입(POST /api/v1/users)은 로그인 없이 호출할 수 있어야 한다
+    @Test
+    void unauthenticatedUserCanSignup() throws Exception {
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType("application/json")
+                        .content("""
+                                {"email":"patient@example.com","password":"password123!","role":"PATIENT",
+                                 "patient":{"name":"홍길동","birth":"2000-01-01","gender":"MALE","phone":"01012345678"}}
+                                """))
+                .andExpect(status().isCreated());
+
+        verify(userService).signup(org.mockito.ArgumentMatchers.argThat(
+                request -> request.email().equals("patient@example.com")
+        ));
+    }
+
     @Test
     void authenticatedUserCanWithdraw() throws Exception {
         mockMvc.perform(delete("/api/v1/users/me")
@@ -88,7 +104,7 @@ class AuthSecurityTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        verify(userAccountService).withdraw(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.argThat(
+        verify(userService).withdraw(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.argThat(
                 request -> request.password().equals("password123!")
         ));
     }

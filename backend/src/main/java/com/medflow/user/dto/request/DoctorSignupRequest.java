@@ -1,4 +1,4 @@
-package com.medflow.registration.dto.request;
+package com.medflow.user.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

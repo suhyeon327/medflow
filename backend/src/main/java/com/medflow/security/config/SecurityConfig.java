@@ -50,12 +50,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
                                 "/",
-                                "/api/v1/auth/signup",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/reissue",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()   // 누구나 접속 가능한 주소
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()   // 회원가입은 POST만 허용
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/hospitals",
                                 "/api/v1/hospitals/{hospitalId}",
