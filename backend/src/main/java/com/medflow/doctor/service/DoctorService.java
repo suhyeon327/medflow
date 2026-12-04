@@ -65,7 +65,9 @@ public class DoctorService {
     ) {
         validateScheduleTimeRange(request);
 
-        Doctor doctor = getDoctorByUserId(userId);
+        // 겹침 검사와 저장 사이에 같은 의사의 다른 요청이 끼어들지 못하도록 의사 행을 잠금
+        Doctor doctor = doctorRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.DOCTOR_NOT_FOUND));
 
         if (doctor.getStatus() != DoctorStatus.ACTIVE) {
             throw new BusinessException(ErrorCode.DOCTOR_NOT_APPROVED);

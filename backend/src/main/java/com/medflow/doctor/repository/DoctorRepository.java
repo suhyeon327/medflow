@@ -5,7 +5,9 @@ import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.hospital.dto.projection.HospitalDoctorProjection;
 import com.medflow.hospital.entity.HospitalStatus;
 import com.medflow.user.entity.UserStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -17,6 +19,11 @@ import java.util.Optional;
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     Optional<Doctor> findByUserId(Long userId);
+
+    // 스케줄 생성 시 같은 의사의 요청을 순서대로 처리하기 위해 잠금 조회
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d from Doctor d where d.user.id = :userId")
+    Optional<Doctor> findByUserIdForUpdate(@Param("userId") Long userId);
 
     boolean existsByLicenseNumber(String licenseNumber);
 

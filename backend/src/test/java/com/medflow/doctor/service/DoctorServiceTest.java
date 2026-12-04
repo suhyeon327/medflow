@@ -157,7 +157,7 @@ class DoctorServiceTest {
     void createDoctorSchedules_createsSlotsForActiveDoctor() {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         DoctorScheduleCreateRequest request = scheduleRequest(LocalTime.of(9, 0), LocalTime.of(10, 0), 30);
-        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserIdForUpdate(100L)).thenReturn(Optional.of(doctor));
         when(doctorScheduleRepository.saveAndFlush(any(DoctorSchedule.class))).thenAnswer(invocation -> {
             DoctorSchedule schedule = invocation.getArgument(0);
             ReflectionTestUtils.setField(schedule, "id", schedule.getStartTime().equals(LocalTime.of(9, 0)) ? 1L : 2L);
@@ -178,7 +178,7 @@ class DoctorServiceTest {
     void createDoctorSchedules_rejectsDuplicatedStartTime() {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         DoctorScheduleCreateRequest request = scheduleRequest(LocalTime.of(9, 0), LocalTime.of(10, 0), 30);
-        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserIdForUpdate(100L)).thenReturn(Optional.of(doctor));
         when(doctorScheduleRepository.existsOverlappingSchedule(
                 1L, request.date(), request.startTime(), request.endTime())).thenReturn(true);
 
@@ -191,7 +191,7 @@ class DoctorServiceTest {
     void createDoctorSchedules_doesNotCreatePartialSlotBeyondEndTime() {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         DoctorScheduleCreateRequest request = scheduleRequest(LocalTime.of(9, 0), LocalTime.of(9, 50), 30);
-        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserIdForUpdate(100L)).thenReturn(Optional.of(doctor));
         when(doctorScheduleRepository.saveAndFlush(any(DoctorSchedule.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -205,7 +205,7 @@ class DoctorServiceTest {
     void createDoctorSchedules_allowsAdjacentSchedule() {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         DoctorScheduleCreateRequest request = scheduleRequest(LocalTime.of(9, 30), LocalTime.of(10, 0), 30);
-        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserIdForUpdate(100L)).thenReturn(Optional.of(doctor));
         when(doctorScheduleRepository.existsOverlappingSchedule(
                 1L, request.date(), request.startTime(), request.endTime())).thenReturn(false);
         when(doctorScheduleRepository.saveAndFlush(any(DoctorSchedule.class)))
@@ -225,7 +225,7 @@ class DoctorServiceTest {
 
         assertError(ErrorCode.INVALID_SCHEDULE_TIME_RANGE,
                 () -> doctorService.createDoctorSchedules(100L, request));
-        verify(doctorRepository, never()).findByUserId(any());
+        verify(doctorRepository, never()).findByUserIdForUpdate(any());
         verify(doctorScheduleRepository, never()).saveAndFlush(any());
     }
 
@@ -235,7 +235,7 @@ class DoctorServiceTest {
 
         assertError(ErrorCode.INVALID_SCHEDULE_TIME_RANGE,
                 () -> doctorService.createDoctorSchedules(100L, request));
-        verify(doctorRepository, never()).findByUserId(any());
+        verify(doctorRepository, never()).findByUserIdForUpdate(any());
         verify(doctorScheduleRepository, never()).saveAndFlush(any());
     }
 
@@ -243,7 +243,7 @@ class DoctorServiceTest {
     void createDoctorSchedules_convertsUniqueConstraintViolation() {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), DoctorStatus.ACTIVE);
         DoctorScheduleCreateRequest request = scheduleRequest(LocalTime.of(9, 0), LocalTime.of(9, 30), 30);
-        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserIdForUpdate(100L)).thenReturn(Optional.of(doctor));
         when(doctorScheduleRepository.saveAndFlush(any(DoctorSchedule.class)))
                 .thenThrow(new DataIntegrityViolationException("duplicate schedule"));
 
@@ -263,7 +263,7 @@ class DoctorServiceTest {
 
     @Test
     void createDoctorSchedules_failsWhenDoctorDoesNotExist() {
-        when(doctorRepository.findByUserId(999L)).thenReturn(Optional.empty());
+        when(doctorRepository.findByUserIdForUpdate(999L)).thenReturn(Optional.empty());
 
         assertError(ErrorCode.DOCTOR_NOT_FOUND, () -> doctorService.createDoctorSchedules(
                 999L, scheduleRequest(LocalTime.of(9, 0), LocalTime.of(10, 0), 30)));
@@ -300,7 +300,7 @@ class DoctorServiceTest {
 
     private void assertScheduleCreationRejected(DoctorStatus status) {
         Doctor doctor = doctor(1L, hospital(10L, "병원"), status);
-        when(doctorRepository.findByUserId(100L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserIdForUpdate(100L)).thenReturn(Optional.of(doctor));
 
         assertError(ErrorCode.DOCTOR_NOT_APPROVED, () -> doctorService.createDoctorSchedules(
                 100L, scheduleRequest(LocalTime.of(9, 0), LocalTime.of(10, 0), 30)));
