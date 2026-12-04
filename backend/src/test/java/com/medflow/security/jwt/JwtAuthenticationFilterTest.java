@@ -1,6 +1,7 @@
 package com.medflow.security.jwt;
 
-import com.medflow.common.exception.AuthUnauthorizedException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.security.principal.UserPrincipalService;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
@@ -42,7 +43,7 @@ class JwtAuthenticationFilterTest {
         when(jwtTokenParser.validateToken("valid-access-token")).thenReturn(true);
         when(jwtTokenParser.getSubject("valid-access-token")).thenReturn("withdrawn@example.com");
         when(userPrincipalService.loadActiveUserByEmail("withdrawn@example.com"))
-                .thenThrow(new AuthUnauthorizedException());
+                .thenThrow(new BusinessException(ErrorCode.AUTH_UNAUTHORIZED));
 
         JwtAuthenticationFilter filter = new JwtAuthenticationFilter(
                 jwtTokenParser,

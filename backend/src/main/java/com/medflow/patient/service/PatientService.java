@@ -1,6 +1,7 @@
 package com.medflow.patient.service;
 
-import com.medflow.common.exception.PatientNotFoundException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.patient.dto.request.PatientUpdateRequest;
 import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.entity.Patient;
@@ -21,7 +22,7 @@ public class PatientService {
     public PatientResponse getPatientProfile(Long userId) {
 
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(PatientNotFoundException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.PATIENT_NOT_FOUND));
 
         return PatientResponse.from(patient);
     }
@@ -30,7 +31,7 @@ public class PatientService {
     public PatientResponse updatePatientProfile(Long userId, PatientUpdateRequest request) {
 
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(PatientNotFoundException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.PATIENT_NOT_FOUND));
 
         patient.update(
                 request.name(),

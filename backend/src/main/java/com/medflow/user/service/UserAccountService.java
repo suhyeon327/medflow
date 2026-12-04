@@ -1,8 +1,8 @@
 package com.medflow.user.service;
 
 import com.medflow.auth.token.service.RefreshTokenService;
-import com.medflow.common.exception.InvalidPasswordException;
-import com.medflow.common.exception.UserNotFoundException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.repository.DoctorRepository;
 import com.medflow.patient.entity.Patient;
@@ -31,11 +31,11 @@ public class UserAccountService {
     public WithdrawResponse withdraw(Long userId, WithdrawRequest request) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         // 탈퇴 요청 비밀번호가 현재 사용자의 비밀번호와 일치하는지 확인
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new InvalidPasswordException();
+            throw new BusinessException(ErrorCode.INVALID_PASSWORD);
         }
 
         user.withdraw();

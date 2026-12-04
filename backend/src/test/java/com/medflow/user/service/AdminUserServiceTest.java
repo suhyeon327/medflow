@@ -1,7 +1,7 @@
 package com.medflow.user.service;
 
 import com.medflow.common.exception.ErrorCode;
-import com.medflow.common.exception.UserNotFoundException;
+import com.medflow.common.exception.BusinessException;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
@@ -53,7 +53,7 @@ class AdminUserServiceTest {
 
         // when & then
         assertThatThrownBy(() -> adminUserService.getUser(999L))
-                .isInstanceOf(UserNotFoundException.class)
+                .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.USER_NOT_FOUND);
     }

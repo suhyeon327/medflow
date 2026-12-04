@@ -10,11 +10,7 @@ import com.medflow.registration.dto.request.PatientSignupRequest;
 import com.medflow.registration.dto.request.DoctorSignupRequest;
 import com.medflow.security.jwt.JwtTokenGenerator;
 import com.medflow.security.jwt.JwtTokenParser;
-import com.medflow.common.exception.InvalidPasswordException;
-import com.medflow.common.exception.InvalidCredentialsException;
 import com.medflow.common.exception.BusinessException;
-import com.medflow.common.exception.EmailAlreadyExistsException;
-import com.medflow.common.exception.AuthForbiddenException;
 import com.medflow.common.exception.ErrorCode;
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.entity.DoctorStatus;
@@ -170,7 +166,9 @@ class AuthenticationFlowTest {
         when(userRepository.existsByEmail("patient@example.com")).thenReturn(true);
 
         assertThatThrownBy(() -> registrationService.signup(request))
-                .isInstanceOf(EmailAlreadyExistsException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.EMAIL_ALREADY_EXISTS);
     }
 
     @Test
@@ -402,7 +400,9 @@ class AuthenticationFlowTest {
         when(refreshTokenRepository.findByToken("unknown-token")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authenticationService.reissue(new ReissueRequest("unknown-token")))
-                .isInstanceOf(InvalidCredentialsException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.INVALID_CREDENTIALS);
 
         verifyNoInteractions(jwtGenerator);
     }
@@ -415,7 +415,9 @@ class AuthenticationFlowTest {
         when(jwtProvider.validateToken("invalid-token")).thenReturn(false);
 
         assertThatThrownBy(() -> authenticationService.reissue(new ReissueRequest("invalid-token")))
-                .isInstanceOf(InvalidCredentialsException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.INVALID_CREDENTIALS);
 
         verify(refreshTokenRepository).delete(storedToken);
         verifyNoInteractions(jwtGenerator);
@@ -429,7 +431,9 @@ class AuthenticationFlowTest {
         when(jwtProvider.validateToken("expired-token")).thenReturn(true);
 
         assertThatThrownBy(() -> authenticationService.reissue(new ReissueRequest("expired-token")))
-                .isInstanceOf(InvalidCredentialsException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.INVALID_CREDENTIALS);
 
         verify(refreshTokenRepository).delete(storedToken);
     }
@@ -456,7 +460,7 @@ class AuthenticationFlowTest {
         when(refreshTokenRepository.findByToken("another-users-token")).thenReturn(Optional.of(storedToken));
 
         assertThatThrownBy(() -> authenticationService.logout(1L, new LogoutRequest("another-users-token")))
-                .isInstanceOf(AuthForbiddenException.class)
+                .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(com.medflow.common.exception.ErrorCode.AUTH_FORBIDDEN);
 
@@ -486,7 +490,9 @@ class AuthenticationFlowTest {
         authenticationService.logout(1L, logoutRequest);
 
         assertThatThrownBy(() -> authenticationService.reissue(reissueRequest))
-                .isInstanceOf(InvalidCredentialsException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.INVALID_CREDENTIALS);
         verify(refreshTokenRepository).delete(storedToken);
     }
 
@@ -524,7 +530,9 @@ class AuthenticationFlowTest {
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(false);
 
         assertThatThrownBy(() -> userAccountService.withdraw(userId, request))
-                .isInstanceOf(InvalidPasswordException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.INVALID_PASSWORD);
 
         assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
         verify(patientRepository, never()).findByUserId(userId);

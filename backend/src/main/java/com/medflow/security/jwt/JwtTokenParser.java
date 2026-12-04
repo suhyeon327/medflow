@@ -1,6 +1,7 @@
 package com.medflow.security.jwt;
 
-import com.medflow.common.exception.TokenMissingAuthorityException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -33,7 +34,7 @@ public class JwtTokenParser {
 
         // 권한 정보가 없는 토큰은 인증 객체를 만들 수 없으므로 예외 처리
         if (claims.get("auth") == null) {
-            throw new TokenMissingAuthorityException();
+            throw new BusinessException(ErrorCode.TOKEN_MISSING_AUTHORITY);
         }
 
         return claims.getSubject();

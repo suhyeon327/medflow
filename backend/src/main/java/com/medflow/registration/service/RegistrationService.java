@@ -1,9 +1,7 @@
 package com.medflow.registration.service;
 
 import com.medflow.common.exception.BusinessException;
-import com.medflow.common.exception.EmailAlreadyExistsException;
 import com.medflow.common.exception.ErrorCode;
-import com.medflow.common.exception.PatientAlreadyExistsException;
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.repository.DoctorRepository;
 import com.medflow.hospital.entity.Hospital;
@@ -46,7 +44,7 @@ public class RegistrationService {
 
         // 이메일 중복 여부
         if (userRepository.existsByEmail(request.email())) {
-            throw new EmailAlreadyExistsException();
+            throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         // 의사 회원가입
@@ -106,7 +104,7 @@ public class RegistrationService {
 
         // Patient 중복 확인
         if (patientRepository.existsByUserId(user.getId())) {
-            throw new PatientAlreadyExistsException();
+            throw new BusinessException(ErrorCode.PATIENT_ALREADY_EXISTS);
         }
 
         // Patient 엔티티 생성

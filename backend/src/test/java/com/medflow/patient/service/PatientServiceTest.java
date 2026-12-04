@@ -1,7 +1,7 @@
 package com.medflow.patient.service;
 
 import com.medflow.common.exception.ErrorCode;
-import com.medflow.common.exception.PatientNotFoundException;
+import com.medflow.common.exception.BusinessException;
 import com.medflow.patient.dto.request.PatientUpdateRequest;
 import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.entity.Gender;
@@ -97,7 +97,7 @@ class PatientServiceTest {
 
         // when & then
         assertThatThrownBy(() -> patientService.getPatientProfile(userId))
-                .isInstanceOf(PatientNotFoundException.class)
+                .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PATIENT_NOT_FOUND);
     }
@@ -113,7 +113,7 @@ class PatientServiceTest {
 
         // when & then
         assertThatThrownBy(() -> patientService.updatePatientProfile(userId, request))
-                .isInstanceOf(PatientNotFoundException.class)
+                .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.PATIENT_NOT_FOUND);
     }

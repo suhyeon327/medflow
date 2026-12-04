@@ -3,9 +3,8 @@ package com.medflow.auth.token.service;
 import com.medflow.auth.dto.response.TokenResponse;
 import com.medflow.auth.token.entity.RefreshToken;
 import com.medflow.auth.token.repository.RefreshTokenRepository;
-import com.medflow.common.exception.AuthForbiddenException;
-import com.medflow.common.exception.InvalidCredentialsException;
-import com.medflow.common.exception.UserNotFoundException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.security.jwt.JwtTokenGenerator;
 import com.medflow.security.jwt.JwtTokenParser;
 import com.medflow.security.principal.UserPrincipal;
@@ -45,18 +44,18 @@ public class RefreshTokenService {
 
         // 요청으로 받은 Refresh Token이 DB에 저장되어 있는지 확인
         RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenValue)
-                .orElseThrow(InvalidCredentialsException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS));
 
         // JWT 자체가 유효하지 않거나 DB 기준 만료 시간이 지났으면 삭제 후 실패 처리
         if (!jwtTokenParser.validateToken(refreshTokenValue) || refreshToken.isExpired()) {
             refreshTokenRepository.delete(refreshToken);
-            throw new InvalidCredentialsException();
+            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         // Refresh Token과 연결된 사용자 조회
         User user = refreshToken.getUser();
         if (!user.isActive()) {
-            throw new InvalidCredentialsException();
+            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         // 토큰 재발급을 위해 User 엔티티를 Spring Security의 Authentication으로 변환
@@ -84,7 +83,7 @@ public class RefreshTokenService {
         refreshTokenRepository.findByToken(refreshTokenValue)
                 .ifPresent(refreshToken -> {
                     if (!userId.equals(refreshToken.getUser().getId())) {
-                        throw new AuthForbiddenException();
+                        throw new BusinessException(ErrorCode.AUTH_FORBIDDEN);
                     }
                     refreshTokenRepository.delete(refreshToken);
                 });
@@ -100,7 +99,7 @@ public class RefreshTokenService {
 
         // 인증된 사용자의 이메일로 User 조회
         User user = userRepository.findByEmail(email)
-                .orElseThrow(UserNotFoundException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         // JWT에 들어있는 만료 시간을 DB 저장 형식으로 변환
         LocalDateTime expiresAt = toLocalDateTime(jwtTokenParser.getExpiration(token));

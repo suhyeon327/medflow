@@ -1,6 +1,7 @@
 package com.medflow.user.service;
 
-import com.medflow.common.exception.UserNotFoundException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.user.dto.response.AdminUserResponse;
 import com.medflow.user.dto.response.AdminUserPageResponse;
 import com.medflow.user.entity.User;
@@ -24,7 +25,7 @@ public class AdminUserService {
     // ID로 단일 회원 조회
     public AdminUserResponse getUser(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         return AdminUserResponse.from(user);
     }

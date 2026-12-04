@@ -1,7 +1,7 @@
 package com.medflow.security.principal;
 
-import com.medflow.common.exception.AuthUnauthorizedException;
-import com.medflow.common.exception.UserNotFoundException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.user.entity.User;
 import com.medflow.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,11 +20,10 @@ public class UserPrincipalService implements UserDetailsService {
 
     // 이메일로 회원 조회
     @Override
-    public UserDetails loadUserByUsername(String email)
-            throws UserNotFoundException {
+    public UserDetails loadUserByUsername(String email) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(UserNotFoundException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         // User 엔티티를 Security에서 사용할 UserPrincipal로 변환
         return UserPrincipal.from(user);
@@ -34,7 +33,7 @@ public class UserPrincipalService implements UserDetailsService {
     public UserPrincipal loadActiveUserByEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .filter(User::isActive)
-                .orElseThrow(AuthUnauthorizedException::new);
+                .orElseThrow(() -> new BusinessException(ErrorCode.AUTH_UNAUTHORIZED));
 
         return UserPrincipal.from(user);
     }

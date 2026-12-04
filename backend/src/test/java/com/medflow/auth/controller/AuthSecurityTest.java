@@ -2,7 +2,8 @@ package com.medflow.auth.controller;
 
 import com.medflow.auth.service.AuthService;
 import com.medflow.common.exception.GlobalExceptionHandler;
-import com.medflow.common.exception.AuthForbiddenException;
+import com.medflow.common.exception.BusinessException;
+import com.medflow.common.exception.ErrorCode;
 import com.medflow.security.config.SecurityConfig;
 import com.medflow.security.handler.CustomAccessDeniedHandler;
 import com.medflow.security.handler.CustomAuthenticationEntryPoint;
@@ -108,7 +109,7 @@ class AuthSecurityTest {
 
     @Test
     void logoutWithAnotherUsersRefreshTokenReturnsForbidden() throws Exception {
-        doThrow(new AuthForbiddenException()).when(authenticationService).logout(
+        doThrow(new BusinessException(ErrorCode.AUTH_FORBIDDEN)).when(authenticationService).logout(
                 org.mockito.ArgumentMatchers.eq(1L),
                 org.mockito.ArgumentMatchers.any()
         );
