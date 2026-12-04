@@ -108,11 +108,11 @@ class DoctorScheduleConcurrencyIntegrationTest {
         }).when(doctorScheduleRepository).existsOverlappingSchedule(any(), any(), any(), any());
 
         LocalDate date = LocalDate.now().plusDays(7);
-        // 09:00~09:45와 09:15~10:00은 시작 시각이 달라 유니크 제약으로는 막히지 않음
+        // 09:00~10:00와 09:30~10:30은 09:30 슬롯이 겹침
         DoctorScheduleCreateRequest first =
-                new DoctorScheduleCreateRequest(date, LocalTime.of(9, 0), LocalTime.of(9, 45), 45);
+                new DoctorScheduleCreateRequest(date, LocalTime.of(9, 0), LocalTime.of(10, 0));
         DoctorScheduleCreateRequest second =
-                new DoctorScheduleCreateRequest(date, LocalTime.of(9, 15), LocalTime.of(10, 0), 45);
+                new DoctorScheduleCreateRequest(date, LocalTime.of(9, 30), LocalTime.of(10, 30));
 
         List<Outcome> outcomes = runConcurrently(
                 () -> create(first),
@@ -123,7 +123,8 @@ class DoctorScheduleConcurrencyIntegrationTest {
         Integer savedCount = jdbcTemplate.queryForObject(
                 "select count(*) from doctor_schedules where doctor_id = ?", Integer.class, doctorId
         );
-        assertThat(savedCount).isEqualTo(1);
+        // 먼저 처리된 요청의 슬롯 2개만 저장
+        assertThat(savedCount).isEqualTo(2);
     }
 
     private Outcome create(DoctorScheduleCreateRequest request) {

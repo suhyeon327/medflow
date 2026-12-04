@@ -17,6 +17,11 @@ import type { ReservationStatus } from "../types/reservation";
 const INPUT_CLASS =
   "mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5";
 const RESERVATION_QUERY_SIZE = 100;
+// 진료 슬롯은 30분 고정이므로 시작·종료 시각도 30분 단위로만 선택
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
+  const hour = String(Math.floor(index / 2)).padStart(2, "0");
+  return `${hour}:${index % 2 === 0 ? "00" : "30"}`;
+});
 const STATUS_LABEL: Record<ReservationStatus, string> = {
   PENDING: "예약됨",
   APPROVED: "예약됨",
@@ -33,7 +38,6 @@ export function DoctorReservationsPage() {
     date: today,
     startTime: "09:00",
     endTime: "18:00",
-    slotMinutes: 30,
   });
   const reservationsQuery = useDoctorReservationsQuery({
     date,
@@ -99,7 +103,7 @@ export function DoctorReservationsPage() {
       {showCreate && (
         <form
           onSubmit={submit}
-          className="mt-6 grid gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:grid-cols-5"
+          className="mt-6 grid gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:grid-cols-4"
         >
           <FormField label="진료일">
             <input
@@ -114,38 +118,33 @@ export function DoctorReservationsPage() {
             />
           </FormField>
           <FormField label="시작 시간">
-            <input
-              type="time"
+            <select
               required
               value={form.startTime}
               onChange={(event) =>
                 setForm({ ...form, startTime: event.target.value })
               }
               className={INPUT_CLASS}
-            />
+            >
+              {TIME_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
           </FormField>
           <FormField label="종료 시간">
-            <input
-              type="time"
+            <select
               required
               value={form.endTime}
               onChange={(event) =>
                 setForm({ ...form, endTime: event.target.value })
               }
               className={INPUT_CLASS}
-            />
-          </FormField>
-          <FormField label="진료 간격">
-            <select
-              value={form.slotMinutes}
-              onChange={(event) =>
-                setForm({ ...form, slotMinutes: Number(event.target.value) })
-              }
-              className={INPUT_CLASS}
             >
-              {[10, 15, 20, 30, 40, 50, 60].map((minute) => (
-                <option key={minute} value={minute}>
-                  {minute}분
+              {TIME_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
                 </option>
               ))}
             </select>
@@ -158,13 +157,16 @@ export function DoctorReservationsPage() {
           >
             {createMutation.isPending ? "생성 중..." : "시간 추가"}
           </button>
+          <p className="text-sm text-slate-600 sm:col-span-4">
+            진료 시간은 30분 단위로 나뉘어 등록됩니다.
+          </p>
           {form.startTime >= form.endTime && (
-            <p className="text-sm text-red-700 sm:col-span-5">
+            <p className="text-sm text-red-700 sm:col-span-4">
               종료 시간은 시작 시간보다 늦어야 합니다.
             </p>
           )}
           {createMutation.isError && (
-            <p className="text-sm text-red-700 sm:col-span-5">
+            <p className="text-sm text-red-700 sm:col-span-4">
               {getApiErrorMessage(createMutation.error)}
             </p>
           )}

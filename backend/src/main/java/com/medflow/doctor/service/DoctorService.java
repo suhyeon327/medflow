@@ -31,6 +31,9 @@ import java.util.List;
 @Transactional
 public class DoctorService {
 
+    // 진료 슬롯 길이 (분), 시작·종료 시각도 이 단위에 맞춰야 함
+    private static final int SLOT_MINUTES = 30;
+
     private final DoctorRepository doctorRepository;
     private final DoctorScheduleRepository doctorScheduleRepository;
     private final HospitalRepository hospitalRepository;
@@ -86,7 +89,7 @@ public class DoctorService {
         LocalTime start = request.startTime();
 
         while (start.isBefore(request.endTime())) {
-            LocalTime next = start.plusMinutes(request.slotMinutes());
+            LocalTime next = start.plusMinutes(SLOT_MINUTES);
 
             if (next.isAfter(request.endTime())) {
                 break;
@@ -110,6 +113,11 @@ public class DoctorService {
                 || request.endTime() == null
                 || !request.endTime().isAfter(request.startTime())) {
             throw new BusinessException(ErrorCode.INVALID_SCHEDULE_TIME_RANGE);
+        }
+
+        // 30분 단위에 맞춰야 슬롯이 나누어 떨어지고, 슬롯 경계가 항상 같아짐
+        if (!isOnSlotBoundary(request.startTime()) || !isOnSlotBoundary(request.endTime())) {
+            throw new BusinessException(ErrorCode.INVALID_SCHEDULE_TIME_UNIT);
         }
 
         // 예약 생성과 같은 기준으로, 시작 시각이 현재 이후인 스케줄만 등록
@@ -143,6 +151,12 @@ public class DoctorService {
         schedule.delete();
 
         return DoctorScheduleDeleteResponse.from(schedule);
+    }
+
+    private boolean isOnSlotBoundary(LocalTime time) {
+        return time.getMinute() % SLOT_MINUTES == 0
+                && time.getSecond() == 0
+                && time.getNano() == 0;
     }
 
     private Doctor getDoctorByUserId(Long userId) {

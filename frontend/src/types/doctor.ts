@@ -37,7 +37,6 @@ export interface DoctorScheduleCreateRequest {
   date: string;
   startTime: string;
   endTime: string;
-  slotMinutes: number;
 }
 
 export interface AdminDoctorDetail extends DoctorProfile {

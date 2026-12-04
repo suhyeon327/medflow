@@ -26,8 +26,7 @@ class DoctorControllerTest {
         DoctorScheduleCreateRequest request = new DoctorScheduleCreateRequest(
                 LocalDate.of(2026, 9, 18),
                 LocalTime.of(9, 0),
-                LocalTime.of(10, 0),
-                30
+                LocalTime.of(10, 0)
         );
         List<DoctorScheduleResponse> schedules = List.of(
                 new DoctorScheduleResponse(

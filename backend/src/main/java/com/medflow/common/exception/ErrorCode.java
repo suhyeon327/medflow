@@ -37,6 +37,7 @@ public enum ErrorCode {
     INVALID_SCHEDULE_TIME_RANGE(HttpStatus.BAD_REQUEST, "DOCTOR_006", "진료 종료 시각은 시작 시각보다 늦어야 합니다."),
     SCHEDULE_NOT_DELETABLE(HttpStatus.CONFLICT, "DOCTOR_007", "예약 가능한 일정만 삭제할 수 있습니다."),
     PAST_SCHEDULE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "DOCTOR_008", "지난 시간에는 진료 일정을 등록할 수 없습니다."),
+    INVALID_SCHEDULE_TIME_UNIT(HttpStatus.BAD_REQUEST, "DOCTOR_009", "진료 시간은 30분 단위(정각 또는 30분)로 입력해야 합니다."),
 
     // Reservation
     SCHEDULE_NOT_AVAILABLE(HttpStatus.CONFLICT, "RESERVATION_001", "예약할 수 없는 시간입니다."),
