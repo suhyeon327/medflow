@@ -9,8 +9,10 @@ import {
   getDoctorProfile,
   getOwnDoctorSchedules,
   rejectDoctor,
+  updateAdminDoctor,
   updateDoctorProfile,
 } from "../../api/doctorApi";
+import type { DoctorProfileUpdateRequest } from "../../types/doctor";
 
 export const doctorKeys = {
   detail: (doctorId: number) => ["doctors", doctorId] as const,
@@ -78,6 +80,21 @@ export function useAdminDoctorQuery(doctorId: number) {
     queryKey: doctorKeys.adminDetail(doctorId),
     queryFn: () => getAdminDoctor(doctorId),
     enabled: Number.isInteger(doctorId) && doctorId > 0,
+  });
+}
+
+// 관리자의 의사 정보 수정 후 상세는 응답으로 갱신하고 목록은 다시 조회
+export function useAdminDoctorUpdateMutation(doctorId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: DoctorProfileUpdateRequest) =>
+      updateAdminDoctor(doctorId, request),
+    onSuccess: async (doctor) => {
+      queryClient.setQueryData(doctorKeys.adminDetail(doctorId), doctor);
+      await queryClient.invalidateQueries({
+        queryKey: ["admin", "doctors", "list"],
+      });
+    },
   });
 }
 

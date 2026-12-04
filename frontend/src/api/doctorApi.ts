@@ -82,6 +82,18 @@ export function getAdminDoctor(doctorId: number): Promise<AdminDoctorDetail> {
   });
 }
 
+// 관리자의 의사 정보 수정
+export function updateAdminDoctor(
+  doctorId: number,
+  request: DoctorProfileUpdateRequest,
+): Promise<AdminDoctorDetail> {
+  return apiClient<AdminDoctorDetail>({
+    url: `/api/v1/admin/doctors/${doctorId}`,
+    method: "PUT",
+    data: request,
+  });
+}
+
 export function approveDoctor(
   doctorId: number,
 ): Promise<AdminDoctorDecisionResponse> {
