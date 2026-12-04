@@ -12,7 +12,7 @@ import java.time.LocalDate;
 
 @Entity
 @Getter
-@Table(name = "patient")
+@Table(name = "patients")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Patient extends BaseEntity {
 

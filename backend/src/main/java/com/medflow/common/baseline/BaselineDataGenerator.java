@@ -89,8 +89,8 @@ public class BaselineDataGenerator implements ApplicationRunner {
     }
 
     private void requireEmptyDatabase() {
-        String[] tables = {"questionnaire_analyses", "questionnaires", "reservations", "doctor_schedule",
-                "patient", "doctor", "hospitals"};
+        String[] tables = {"questionnaire_analyses", "questionnaires", "reservations", "doctor_schedules",
+                "patients", "doctors", "hospitals"};
         for (String table : tables) {
             Long count = jdbcTemplate.queryForObject("select count(*) from " + table, Long.class);
             if (count != null && count > 0) {
@@ -138,7 +138,7 @@ public class BaselineDataGenerator implements ApplicationRunner {
     }
 
     private void insertDoctors() {
-        String sql = "insert into doctor (id, user_id, hospital_id, name, license_number, specialty, introduction, contact, status, created_at, updated_at, deleted_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, null)";
+        String sql = "insert into doctors (id, user_id, hospital_id, name, license_number, specialty, introduction, contact, status, created_at, updated_at, deleted_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, null)";
         String[] specialties = {"내과", "외과", "소아청소년과", "정형외과", "피부과", "이비인후과", "신경과", "가정의학과"};
         batch(sql, DOCTOR_COUNT, (ps, i) -> {
             LocalDateTime created = createdAt(i, DOCTOR_COUNT);
@@ -157,7 +157,7 @@ public class BaselineDataGenerator implements ApplicationRunner {
     }
 
     private void insertPatients() {
-        String sql = "insert into patient (id, user_id, name, birth, gender, phone, created_at, updated_at, deleted_at) values (?, ?, ?, ?, ?, ?, ?, ?, null)";
+        String sql = "insert into patients (id, user_id, name, birth, gender, phone, created_at, updated_at, deleted_at) values (?, ?, ?, ?, ?, ?, ?, ?, null)";
         batch(sql, PATIENT_COUNT, (ps, i) -> {
             LocalDateTime created = createdAt(i, PATIENT_COUNT);
             ps.setLong(1, i);
@@ -173,7 +173,7 @@ public class BaselineDataGenerator implements ApplicationRunner {
 
     private void insertSchedulesAndReservations() {
         LocalDate today = LocalDate.now();
-        String scheduleSql = "insert into doctor_schedule (id, doctor_id, date, start_time, end_time, status) values (?, ?, ?, ?, ?, ?)";
+        String scheduleSql = "insert into doctor_schedules (id, doctor_id, date, start_time, end_time, status) values (?, ?, ?, ?, ?, ?)";
         batch(scheduleSql, SCHEDULE_COUNT, (ps, i) -> {
             LocalDate date = scheduleDate(today, i);
             LocalTime start = LocalTime.of(9 + ((i - 1) % 16) / 2, ((i - 1) % 2) * 30);
@@ -264,13 +264,13 @@ public class BaselineDataGenerator implements ApplicationRunner {
 
     private void verify(Duration elapsed) {
         log.info("Baseline 생성 완료: hospital={}, doctor={}, patient={}, schedule={}, reservation={}, questionnaire={}, analysis={}, elapsed={}s",
-                count("hospitals"), count("doctor"), count("patient"), count("doctor_schedule"), count("reservations"),
+                count("hospitals"), count("doctors"), count("patients"), count("doctor_schedules"), count("reservations"),
                 count("questionnaires"), count("questionnaire_analyses"), elapsed.toMillis() / 1000.0);
-        assertZero("예약-스케줄 상태 불일치", "select count(*) from reservations r join doctor_schedule s on s.id=r.doctor_schedule_id where (r.status='CANCELLED' and s.status<>'AVAILABLE') or (r.status<>'CANCELLED' and s.status<>'RESERVED')");
+        assertZero("예약-스케줄 상태 불일치", "select count(*) from reservations r join doctor_schedules s on s.id=r.doctor_schedule_id where (r.status='CANCELLED' and s.status<>'AVAILABLE') or (r.status<>'CANCELLED' and s.status<>'RESERVED')");
         assertZero("문진 연결 불일치", "select count(*) from questionnaires q left join reservations r on r.id=q.reservation_id where r.id is null or r.status='CANCELLED'");
         assertZero("분석 연결 불일치", "select count(*) from questionnaire_analyses a left join questionnaires q on q.id=a.questionnaire_id where q.id is null");
-        assertCount("hospitals", HOSPITAL_COUNT); assertCount("doctor", DOCTOR_COUNT); assertCount("patient", PATIENT_COUNT);
-        assertCount("doctor_schedule", SCHEDULE_COUNT); assertCount("reservations", RESERVATION_COUNT);
+        assertCount("hospitals", HOSPITAL_COUNT); assertCount("doctors", DOCTOR_COUNT); assertCount("patients", PATIENT_COUNT);
+        assertCount("doctor_schedules", SCHEDULE_COUNT); assertCount("reservations", RESERVATION_COUNT);
         assertCount("questionnaires", QUESTIONNAIRE_COUNT); assertCount("questionnaire_analyses", QUESTIONNAIRE_COUNT);
         verifyPassword("patient@example.com", "patient1234");
         verifyPassword("doctor@example.com", "doctor1234");

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter
-@Table(name = "refresh_token",
+@Table(name = "refresh_tokens",
     uniqueConstraints = {
             @UniqueConstraint(
                     name = "uk_refresh_token_token",

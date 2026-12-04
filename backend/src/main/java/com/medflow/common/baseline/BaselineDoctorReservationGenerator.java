@@ -86,13 +86,13 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
         }
 
         List<Long> patientIds = jdbcTemplate.queryForList(
-                "select id from patient where deleted_at is null order by id", Long.class);
+                "select id from patients where deleted_at is null order by id", Long.class);
         if (patientIds.isEmpty()) {
             throw new IllegalStateException("예약에 연결할 Patient가 없습니다.");
         }
 
         Set<String> occupiedSlots = new HashSet<>(jdbcTemplate.query(
-                "select date, start_time from doctor_schedule where doctor_id = ?",
+                "select date, start_time from doctor_schedules where doctor_id = ?",
                 (resultSet, rowNum) -> slotKey(
                         resultSet.getObject("date", LocalDate.class),
                         resultSet.getObject("start_time", LocalTime.class)
@@ -100,7 +100,7 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
                 doctorId
         ));
         List<Slot> slots = createSlots(requiredCount, occupiedSlots);
-        long scheduleIdStart = nextId("doctor_schedule");
+        long scheduleIdStart = nextId("doctor_schedules");
         long reservationIdStart = nextId("reservations");
 
         insertSchedules(doctorId, scheduleIdStart, slots);
@@ -137,7 +137,7 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
     }
 
     private void insertSchedules(long doctorId, long idStart, List<Slot> slots) {
-        String sql = "insert into doctor_schedule (id, doctor_id, date, start_time, end_time, status) values (?, ?, ?, ?, ?, ?)";
+        String sql = "insert into doctor_schedules (id, doctor_id, date, start_time, end_time, status) values (?, ?, ?, ?, ?, ?)";
         batch(sql, slots.size(), (statement, index) -> {
             Slot slot = slots.get(index);
             statement.setLong(1, idStart + index);
@@ -173,7 +173,7 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
         Long mismatchCount = jdbcTemplate.queryForObject("""
                 select count(*)
                 from reservations r
-                join doctor_schedule ds on ds.id = r.doctor_schedule_id
+                join doctor_schedules ds on ds.id = r.doctor_schedule_id
                 where ds.doctor_id = ?
                   and ((r.status = 'CANCELLED' and ds.status <> 'AVAILABLE')
                     or (r.status <> 'CANCELLED' and ds.status <> 'RESERVED'))
@@ -184,12 +184,12 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
 
         List<String> statusCounts = jdbcTemplate.query("""
                 select r.status, count(*)
-                from reservations r join doctor_schedule ds on ds.id = r.doctor_schedule_id
+                from reservations r join doctor_schedules ds on ds.id = r.doctor_schedule_id
                 where ds.doctor_id = ? group by r.status order by r.status
                 """, (rs, rowNum) -> rs.getString(1) + "=" + rs.getLong(2), doctorId);
         String dateRange = jdbcTemplate.queryForObject("""
                 select concat(min(ds.date), ' ~ ', max(ds.date))
-                from reservations r join doctor_schedule ds on ds.id = r.doctor_schedule_id
+                from reservations r join doctor_schedules ds on ds.id = r.doctor_schedule_id
                 where ds.doctor_id = ?
                 """, String.class, doctorId);
         Long totalReservations = jdbcTemplate.queryForObject("select count(*) from reservations", Long.class);
@@ -200,7 +200,7 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
 
     private long findTargetDoctorId() {
         List<Long> ids = jdbcTemplate.queryForList("""
-                select d.id from doctor d join users u on u.id = d.user_id
+                select d.id from doctors d join users u on u.id = d.user_id
                 where u.email = ? and u.role = 'DOCTOR' and u.deleted_at is null
                 """, Long.class, TARGET_EMAIL);
         if (ids.size() != 1) {
@@ -212,7 +212,7 @@ public class BaselineDoctorReservationGenerator implements ApplicationRunner, Or
     private int reservationCount(long doctorId) {
         Long count = jdbcTemplate.queryForObject("""
                 select count(*) from reservations r
-                join doctor_schedule ds on ds.id = r.doctor_schedule_id
+                join doctor_schedules ds on ds.id = r.doctor_schedule_id
                 where ds.doctor_id = ?
                 """, Long.class, doctorId);
         return Math.toIntExact(count == null ? 0 : count);

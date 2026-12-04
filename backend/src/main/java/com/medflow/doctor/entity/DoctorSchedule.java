@@ -14,7 +14,7 @@ import java.time.LocalTime;
 @Getter
 @Entity
 @Table(
-        name = "doctor_schedule",
+        name = "doctor_schedules",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_doctor_schedule_doctor_date_start",
                 columnNames = {"doctor_id", "date", "start_time"}

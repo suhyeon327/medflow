@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "doctor")
+@Table(name = "doctors")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Doctor extends BaseEntity {
 

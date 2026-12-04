@@ -136,9 +136,9 @@ class QuestionnaireAnalysisAsyncIntegrationTest {
         jdbcTemplate.update("delete from questionnaire_analyses where questionnaire_id in (select id from questionnaires where reservation_id = ?)", reservationId);
         jdbcTemplate.update("delete from questionnaires where reservation_id = ?", reservationId);
         jdbcTemplate.update("delete from reservations where id = ?", reservationId);
-        jdbcTemplate.update("delete from doctor_schedule where id = ?", scheduleId);
-        jdbcTemplate.update("delete from doctor where id = ?", doctorId);
-        jdbcTemplate.update("delete from patient where id = ?", patientId);
+        jdbcTemplate.update("delete from doctor_schedules where id = ?", scheduleId);
+        jdbcTemplate.update("delete from doctors where id = ?", doctorId);
+        jdbcTemplate.update("delete from patients where id = ?", patientId);
         jdbcTemplate.update("delete from hospitals where id = ?", hospitalId);
         jdbcTemplate.update("delete from users where id in (?, ?)", doctorUserId, patientUserId);
     }
