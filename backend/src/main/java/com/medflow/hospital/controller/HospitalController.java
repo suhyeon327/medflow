@@ -28,7 +28,7 @@ public class HospitalController {
     @GetMapping
     public ApiResponse<HospitalPageResponse> getHospitals(
             @RequestParam(required = false) String keyword,
-            @PageableDefault(size = 15) Pageable pageable
+            @PageableDefault(size = 12) Pageable pageable
     ) {
         return ApiResponse.success(
                 hospitalService.getAvailableHospitals(keyword, pageable)

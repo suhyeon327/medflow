@@ -108,7 +108,7 @@ class HospitalControllerSecurityTest {
         mockMvc.perform(get("/api/v1/hospitals"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.page").value(0))
-                .andExpect(jsonPath("$.data.size").value(15));
+                .andExpect(jsonPath("$.data.size").value(12));
     }
 
     @Test
