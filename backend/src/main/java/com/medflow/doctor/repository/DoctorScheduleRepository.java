@@ -64,11 +64,37 @@ public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, 
 
     List<DoctorSchedule> findByDoctorIdAndDate(Long doctorId, LocalDate date);
 
-    List<DoctorSchedule> findByDoctorIdAndStatus(Long doctorId, DoctorScheduleStatus status);
+    // 현재 시각 이후의 진료 스케줄 조회
+    @Query("""
+            select ds
+            from DoctorSchedule ds
+            where ds.doctor.id = :doctorId
+              and ds.status = :status
+              and (ds.date > :currentDate
+                or (ds.date = :currentDate and ds.startTime > :currentTime))
+            """)
+    List<DoctorSchedule> findUpcomingByDoctorIdAndStatus(
+            @Param("doctorId") Long doctorId,
+            @Param("status") DoctorScheduleStatus status,
+            @Param("currentDate") LocalDate currentDate,
+            @Param("currentTime") LocalTime currentTime
+    );
 
-    List<DoctorSchedule> findByDoctorIdAndStatusAndDate(
-            Long doctorId,
-            DoctorScheduleStatus status,
-            LocalDate date
+    // 특정 날짜에서 현재 시각 이후의 진료 스케줄 조회
+    @Query("""
+            select ds
+            from DoctorSchedule ds
+            where ds.doctor.id = :doctorId
+              and ds.status = :status
+              and ds.date = :date
+              and (ds.date > :currentDate
+                or (ds.date = :currentDate and ds.startTime > :currentTime))
+            """)
+    List<DoctorSchedule> findUpcomingByDoctorIdAndStatusAndDate(
+            @Param("doctorId") Long doctorId,
+            @Param("status") DoctorScheduleStatus status,
+            @Param("date") LocalDate date,
+            @Param("currentDate") LocalDate currentDate,
+            @Param("currentTime") LocalTime currentTime
     );
 }

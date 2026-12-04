@@ -2,6 +2,7 @@ package com.medflow.doctor.repository;
 
 import com.medflow.doctor.entity.Doctor;
 import com.medflow.doctor.entity.DoctorSchedule;
+import com.medflow.doctor.entity.DoctorScheduleStatus;
 import com.medflow.hospital.entity.Hospital;
 import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
@@ -19,6 +20,7 @@ import java.time.LocalTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 @DataJpaTest
 @ActiveProfiles("test")
@@ -116,9 +118,64 @@ class DoctorScheduleRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @Test
+    void findUpcomingByDoctorIdAndStatus_returnsOnlySchedulesAfterCurrentTime() {
+        persistSchedule(SCHEDULE_DATE.minusDays(1), LocalTime.of(14, 0), LocalTime.of(14, 30));
+        persistSchedule(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        persistSchedule(LocalTime.of(10, 0), LocalTime.of(10, 30));
+        persistSchedule(LocalTime.of(11, 0), LocalTime.of(11, 30));
+        persistSchedule(SCHEDULE_DATE.plusDays(1), LocalTime.of(8, 0), LocalTime.of(8, 30));
+
+        // 현재 시각: 2026-08-10 10:00
+        var schedules = doctorScheduleRepository.findUpcomingByDoctorIdAndStatus(
+                doctor.getId(), DoctorScheduleStatus.AVAILABLE, SCHEDULE_DATE, LocalTime.of(10, 0)
+        );
+
+        assertThat(schedules)
+                .extracting(DoctorSchedule::getDate, DoctorSchedule::getStartTime)
+                .containsExactlyInAnyOrder(
+                        tuple(SCHEDULE_DATE, LocalTime.of(11, 0)),
+                        tuple(SCHEDULE_DATE.plusDays(1), LocalTime.of(8, 0))
+                );
+    }
+
+    @Test
+    void findUpcomingByDoctorIdAndStatusAndDate_excludesPastSchedulesOfRequestedDate() {
+        persistSchedule(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        persistSchedule(LocalTime.of(11, 0), LocalTime.of(11, 30));
+        persistSchedule(SCHEDULE_DATE.plusDays(1), LocalTime.of(8, 0), LocalTime.of(8, 30));
+
+        // 현재 시각: 2026-08-10 10:00
+        var schedules = doctorScheduleRepository.findUpcomingByDoctorIdAndStatusAndDate(
+                doctor.getId(), DoctorScheduleStatus.AVAILABLE, SCHEDULE_DATE,
+                SCHEDULE_DATE, LocalTime.of(10, 0)
+        );
+
+        assertThat(schedules)
+                .extracting(DoctorSchedule::getStartTime)
+                .containsExactly(LocalTime.of(11, 0));
+    }
+
+    @Test
+    void findUpcomingByDoctorIdAndStatusAndDate_returnsEmptyForPastDate() {
+        persistSchedule(LocalTime.of(11, 0), LocalTime.of(11, 30));
+
+        // 현재 시각: 2026-08-11 09:00
+        var schedules = doctorScheduleRepository.findUpcomingByDoctorIdAndStatusAndDate(
+                doctor.getId(), DoctorScheduleStatus.AVAILABLE, SCHEDULE_DATE,
+                SCHEDULE_DATE.plusDays(1), LocalTime.of(9, 0)
+        );
+
+        assertThat(schedules).isEmpty();
+    }
+
     private void persistSchedule(LocalTime startTime, LocalTime endTime) {
+        persistSchedule(SCHEDULE_DATE, startTime, endTime);
+    }
+
+    private void persistSchedule(LocalDate date, LocalTime startTime, LocalTime endTime) {
         doctorScheduleRepository.saveAndFlush(
-                DoctorSchedule.create(doctor, SCHEDULE_DATE, startTime, endTime)
+                DoctorSchedule.create(doctor, date, startTime, endTime)
         );
     }
 }

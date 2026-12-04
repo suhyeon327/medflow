@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -37,15 +38,22 @@ public class PublicDoctorService {
     ) {
         getActiveDoctor(doctorId);
 
+        // 지난 시간대는 예약할 수 없으므로 현재 시각 이후 스케줄만 조회
+        LocalDateTime now = LocalDateTime.now();
+
         List<DoctorSchedule> schedules = date == null
-                ? doctorScheduleRepository.findByDoctorIdAndStatus(
-                        doctorId,
-                        DoctorScheduleStatus.AVAILABLE
-                )
-                : doctorScheduleRepository.findByDoctorIdAndStatusAndDate(
+                ? doctorScheduleRepository.findUpcomingByDoctorIdAndStatus(
                         doctorId,
                         DoctorScheduleStatus.AVAILABLE,
-                        date
+                        now.toLocalDate(),
+                        now.toLocalTime()
+                )
+                : doctorScheduleRepository.findUpcomingByDoctorIdAndStatusAndDate(
+                        doctorId,
+                        DoctorScheduleStatus.AVAILABLE,
+                        date,
+                        now.toLocalDate(),
+                        now.toLocalTime()
                 );
 
         return schedules
