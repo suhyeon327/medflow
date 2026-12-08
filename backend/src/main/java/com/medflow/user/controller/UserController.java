@@ -7,6 +7,8 @@ import com.medflow.user.dto.request.WithdrawRequest;
 import com.medflow.user.dto.response.SignupResponse;
 import com.medflow.user.dto.response.WithdrawResponse;
 import com.medflow.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,11 +23,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
+@Tag(name = "회원", description = "회원가입 및 회원 탈퇴 API")
 public class UserController {
 
     private final UserService userService;
 
     // 회원가입
+    @Operation(summary = "회원가입", description = "환자 또는 의사 계정과 프로필을 함께 생성합니다. 의사 계정은 승인 대기 상태로 등록됩니다.", security = {})
     @PostMapping
     public ResponseEntity<ApiResponse<SignupResponse>> signup(
             @RequestBody @Valid SignupRequest request
@@ -38,6 +42,7 @@ public class UserController {
     }
 
     // 회원 탈퇴
+    @Operation(summary = "회원 탈퇴", description = "비밀번호를 확인한 뒤 계정과 환자·의사 프로필을 탈퇴 처리하고 모든 Refresh Token을 삭제합니다.")
     @DeleteMapping("/me")
     public ApiResponse<WithdrawResponse> withdraw(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

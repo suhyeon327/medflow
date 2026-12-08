@@ -7,6 +7,8 @@ import com.medflow.hospital.dto.request.AdminHospitalUpdateRequest;
 import com.medflow.hospital.dto.response.AdminHospitalDeleteResponse;
 import com.medflow.hospital.dto.response.AdminHospitalPageResponse;
 import com.medflow.hospital.service.AdminHospitalService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -22,11 +24,13 @@ import java.net.URI;
 @RequestMapping("/api/v1/admin/hospitals")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "관리자 병원 관리", description = "관리자의 병원 등록, 조회, 수정, 삭제 API")
 public class AdminHospitalController {
 
     private final AdminHospitalService adminHospitalService;
 
     // 병원 등록
+    @Operation(summary = "병원 등록", description = "새 병원을 운영 상태로 등록합니다. 같은 이름의 병원은 등록할 수 없습니다.")
     @PostMapping
     public ResponseEntity<ApiResponse<AdminHospitalResponse>> createHospital(
             @Valid @RequestBody AdminHospitalCreateRequest request
@@ -39,6 +43,7 @@ public class AdminHospitalController {
     }
 
     // 병원 관리 목록 조회
+    @Operation(summary = "병원 관리 목록 조회", description = "병원 목록을 페이지 단위로 조회합니다. 기본 정렬은 최근 등록순입니다.")
     @GetMapping
     public ApiResponse<AdminHospitalPageResponse> getHospitals(
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
@@ -49,6 +54,7 @@ public class AdminHospitalController {
     }
 
     // 병원 정보 수정
+    @Operation(summary = "병원 정보 수정", description = "병원명, 주소, 지역, 전화번호, 운영 상태를 수정합니다. 다가오는 승인 예약이 있으면 운영 중인 병원을 종료할 수 없습니다.")
     @PutMapping("/{hospitalId}")
     public ApiResponse<AdminHospitalResponse> updateHospital(
             @PathVariable Long hospitalId,
@@ -60,6 +66,7 @@ public class AdminHospitalController {
     }
 
     // 병원 삭제
+    @Operation(summary = "병원 삭제", description = "병원을 종료 상태로 변경하고 소프트 삭제합니다. 다가오는 승인 예약이 있으면 삭제할 수 없습니다.")
     @DeleteMapping("/{hospitalId}")
     public ApiResponse<AdminHospitalDeleteResponse> deleteHospital(
             @PathVariable Long hospitalId

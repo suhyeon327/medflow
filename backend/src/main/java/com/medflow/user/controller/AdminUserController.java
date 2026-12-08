@@ -6,6 +6,8 @@ import com.medflow.user.dto.response.AdminUserPageResponse;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
 import com.medflow.user.service.AdminUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,11 +23,13 @@ import org.springframework.data.domain.Sort;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/v1/admin/users")
+@Tag(name = "관리자 회원 관리", description = "관리자의 회원 조회 API")
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
 
     // 단일 회원 조회
+    @Operation(summary = "회원 상세 조회", description = "회원 ID로 회원 정보를 조회합니다.")
     @GetMapping("/{userId}")
     public ApiResponse<AdminUserResponse> getUser(
             @PathVariable Long userId
@@ -35,6 +39,7 @@ public class AdminUserController {
     }
 
     // 전체 회원 조회 및 필터링
+    @Operation(summary = "회원 목록 조회", description = "회원 목록을 페이지 단위로 조회합니다. 역할과 상태로 필터링할 수 있으며 기본 정렬은 최근 가입순입니다.")
     @GetMapping
     public ApiResponse<AdminUserPageResponse> getUsers(
             @RequestParam(required = false) UserRole role,

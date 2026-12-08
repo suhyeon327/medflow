@@ -10,6 +10,8 @@ import com.medflow.reservation.entity.ReservationPeriod;
 import com.medflow.reservation.dto.response.ReservationCancelResponse;
 import com.medflow.reservation.dto.response.ReservationCreateResponse;
 import com.medflow.reservation.service.ReservationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,11 +31,13 @@ import java.util.List;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('PATIENT')")
 @RequestMapping("/api/v1/reservations")
+@Tag(name = "환자 예약", description = "환자의 예약 생성, 조회, 취소 API")
 public class ReservationController {
 
     private final ReservationService reservationService;
 
     // 예약 생성
+    @Operation(summary = "진료 예약 생성", description = "예약 가능한 진료 스케줄을 예약합니다. 예약은 바로 승인(APPROVED) 상태가 되며 해당 스케줄은 예약됨 상태로 변경됩니다.")
     @PostMapping
     public ResponseEntity<ApiResponse<ReservationCreateResponse>> createReservation(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
@@ -50,6 +54,7 @@ public class ReservationController {
     }
 
     // 환자 예약 내역 조회
+    @Operation(summary = "내 예약 목록 조회", description = "본인의 예약을 상태, 날짜, 병원, 의사, 기간(UPCOMING·TODAY·PAST) 조건으로 페이지 조회합니다. 작성한 문진이 있으면 문진 ID를 함께 반환합니다.")
     @GetMapping("/patient")
     public ApiResponse<PatientReservationPageResponse> getPatientReservations(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
@@ -66,6 +71,7 @@ public class ReservationController {
     }
 
     // 환자 예약 취소
+    @Operation(summary = "예약 취소", description = "본인의 예약을 취소하고 해당 진료 스케줄을 다시 예약 가능 상태로 되돌립니다. 완료되었거나 이미 취소된 예약은 취소할 수 없습니다.")
     @PatchMapping("/{reservationId}/cancel")
     public ApiResponse<ReservationCancelResponse> cancelReservation(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

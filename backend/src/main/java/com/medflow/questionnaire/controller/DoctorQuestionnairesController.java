@@ -4,6 +4,8 @@ import com.medflow.security.principal.UserPrincipal;
 import com.medflow.common.response.ApiResponse;
 import com.medflow.questionnaire.dto.response.DoctorQuestionnaireAnalysisResponse;
 import com.medflow.questionnaire.service.DoctorQuestionnairesService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,11 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('DOCTOR')")
 @RequestMapping("/api/v1/doctors/questionnaires")
+@Tag(name = "의사 문진", description = "담당 의사의 문진 AI 분석 결과 조회 API")
 public class DoctorQuestionnairesController {
 
     private final DoctorQuestionnairesService doctorQuestionnairesService;
 
     // 의사 담당 문진의 AI 분석 결과 조회
+    @Operation(summary = "담당 문진 AI 분석 결과 조회", description = "로그인한 의사의 예약에 연결된 문진의 AI 분석 결과를 조회합니다.")
     @GetMapping("/{questionnaireId}/analysis")
     public ApiResponse<DoctorQuestionnaireAnalysisResponse> getQuestionnaireAnalysis(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

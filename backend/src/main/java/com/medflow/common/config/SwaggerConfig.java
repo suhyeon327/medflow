@@ -26,8 +26,8 @@ public class SwaggerConfig {
 
     private Info apiInfo() {
         return new Info()
-                .title("Spring Boot JWT API TEST")
-                .description("Spring Security + JWT + Swagger API 문서")
+                .title("Medflow API")
+                .description("병원 예약 및 문진 플랫폼 API 문서")
                 .version("1.0.0");
     }
 }

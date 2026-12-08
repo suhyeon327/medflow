@@ -4,6 +4,8 @@ import com.medflow.common.response.ApiResponse;
 import com.medflow.reservation.dto.response.AdminReservationPageResponse;
 import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.service.AdminReservationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -20,11 +22,13 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/reservations")
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "관리자 예약 관리", description = "관리자의 전체 예약 조회 API")
 public class AdminReservationController {
 
     private final AdminReservationService adminReservationService;
 
     // 관리자 전체 예약 조회 및 검색
+    @Operation(summary = "전체 예약 조회 및 검색", description = "전체 예약을 병원, 의사, 환자, 날짜, 상태 조건으로 페이지 조회합니다. 기본 정렬은 예약 날짜 내림차순, 시작 시간 오름차순입니다.")
     @GetMapping
     public ApiResponse<AdminReservationPageResponse> searchReservations(
             @RequestParam(required = false) Long hospitalId,

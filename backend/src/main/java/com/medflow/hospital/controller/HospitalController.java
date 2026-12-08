@@ -36,7 +36,7 @@ public class HospitalController {
     }
 
     // 병원 상세 정보 조회
-    @Operation(summary = "병원 상세 조회", security = {})
+    @Operation(summary = "병원 상세 조회", description = "운영 중인 병원의 상세 정보를 조회합니다.", security = {})
     @GetMapping("/{hospitalId}")
     public ApiResponse<HospitalDetailResponse> getDetailHospital(
             @PathVariable Long hospitalId
@@ -58,6 +58,7 @@ public class HospitalController {
     }
 
     // 전체 병원 및 의료진 통계 조회
+    @Operation(summary = "병원·의료진 통계 조회", description = "운영 중인 병원 수와 승인 완료되고 활성화된 의사 수를 반환합니다.", security = {})
     @GetMapping("/summary")
     public ApiResponse<HospitalSummaryResponse> getHospitalSummary() {
         return ApiResponse.success(hospitalService.getSummary());

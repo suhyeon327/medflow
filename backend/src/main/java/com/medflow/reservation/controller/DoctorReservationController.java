@@ -9,6 +9,7 @@ import com.medflow.reservation.dto.response.ReservationStatusResponse;
 import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.service.DoctorReservationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/doctors/reservations")
 @PreAuthorize("hasRole('DOCTOR')")
+@Tag(name = "의사 예약", description = "담당 의사의 예약 조회 및 진료 완료 처리 API")
 public class DoctorReservationController {
 
     private final DoctorReservationService doctorReservationService;
@@ -41,7 +43,7 @@ public class DoctorReservationController {
         );
     }
 
-    @Operation(summary = "예약 환자 정보 조회")
+    @Operation(summary = "예약 환자 정보 조회", description = "로그인한 의사에게 접수된 예약의 환자 정보를 조회합니다.")
     @GetMapping("/{reservationId}/patient")
     public ApiResponse<DoctorReservationPatientResponse> getReservationPatient(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

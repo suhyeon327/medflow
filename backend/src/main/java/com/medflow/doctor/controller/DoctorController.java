@@ -8,6 +8,8 @@ import com.medflow.doctor.dto.response.DoctorProfileResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleDeleteResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleResponse;
 import com.medflow.doctor.service.DoctorService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -32,10 +34,12 @@ import java.util.List;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('DOCTOR')")
 @RequestMapping("/api/v1/doctors")
+@Tag(name = "의사 프로필 및 진료 스케줄", description = "의사 본인의 프로필과 진료 스케줄 관리 API")
 public class DoctorController {
 
     private final DoctorService doctorService;
 
+    @Operation(summary = "내 의사 프로필 조회", description = "로그인한 의사의 프로필 정보를 조회합니다.")
     @GetMapping("/profile")
     public ApiResponse<DoctorProfileResponse> getDoctorProfile(
             @AuthenticationPrincipal UserPrincipal userPrincipal
@@ -43,6 +47,7 @@ public class DoctorController {
         return ApiResponse.success(doctorService.getDoctorProfile(userPrincipal.getUserId()));
     }
 
+    @Operation(summary = "내 의사 프로필 수정", description = "승인 대기 또는 반려 상태에서만 소속 병원, 이름, 면허번호, 전문 분야를 수정할 수 있습니다. 수정하면 승인 대기 상태가 됩니다.")
     @PutMapping("/profile")
     public ApiResponse<DoctorProfileResponse> updateDoctorProfile(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
@@ -53,6 +58,7 @@ public class DoctorController {
         );
     }
 
+    @Operation(summary = "진료 스케줄 등록", description = "승인된 의사가 지정한 시간 범위를 30분 단위 슬롯으로 나누어 등록합니다. 시작·종료 시각은 30분 단위여야 하며, 지난 시각이나 기존 스케줄과 겹치는 시간은 등록할 수 없습니다.")
     @PostMapping("/schedules")
     public ResponseEntity<ApiResponse<List<DoctorScheduleResponse>>> createDoctorSchedules(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
@@ -68,6 +74,7 @@ public class DoctorController {
                 .body(ApiResponse.success(response));
     }
 
+    @Operation(summary = "내 진료 스케줄 조회", description = "삭제되지 않은 본인의 진료 스케줄을 조회합니다. 날짜를 지정하면 해당 날짜만 조회합니다.")
     @GetMapping("/schedules")
     public ApiResponse<List<DoctorScheduleResponse>> getDoctorSchedules(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
@@ -79,6 +86,7 @@ public class DoctorController {
         );
     }
 
+    @Operation(summary = "진료 스케줄 삭제", description = "예약 가능 상태인 본인의 진료 스케줄만 삭제 상태로 변경합니다.")
     @DeleteMapping("/schedules/{scheduleId}")
     public ApiResponse<DoctorScheduleDeleteResponse> deleteDoctorSchedule(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
