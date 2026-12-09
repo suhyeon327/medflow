@@ -8,6 +8,9 @@ import com.medflow.doctor.dto.response.AdminDoctorPageResponse;
 import com.medflow.doctor.dto.response.AdminDoctorRejectResponse;
 import com.medflow.doctor.entity.DoctorStatus;
 import com.medflow.doctor.service.AdminDoctorService;
+import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.exception.ErrorCode;
+import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -29,6 +32,7 @@ public class AdminDoctorController {
 
     // 의사 상세 조회
     @Operation(summary = "의사 관리 상세 조회", description = "승인 상태와 관계없이 의사의 상세 정보를 조회합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND})
     @GetMapping("/{doctorId}")
     public ApiResponse<AdminDoctorDetailResponse> getDoctorDetail(
             @PathVariable Long doctorId
@@ -41,7 +45,7 @@ public class AdminDoctorController {
     @GetMapping
     public ApiResponse<AdminDoctorPageResponse> getDoctors(
             @RequestParam(required = false) DoctorStatus status,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ApiResponse.success(
                 adminDoctorService.getDoctors(status, pageable)
@@ -50,6 +54,7 @@ public class AdminDoctorController {
 
     // 의사 정보 수정
     @Operation(summary = "의사 정보 수정", description = "소속 병원, 이름, 면허번호, 전문 분야를 수정합니다. 승인 상태와 관계없이 수정할 수 있고 상태는 유지됩니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND, ErrorCode.HOSPITAL_NOT_FOUND, ErrorCode.LICENSE_NUMBER_ALREADY_EXISTS})
     @PutMapping("/{doctorId}")
     public ApiResponse<AdminDoctorDetailResponse> updateDoctor(
             @PathVariable Long doctorId,
@@ -60,6 +65,7 @@ public class AdminDoctorController {
 
     // 의사 승인
     @Operation(summary = "의사 승인", description = "승인 대기 중인 의사를 승인(ACTIVE) 상태로 변경합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND, ErrorCode.INVALID_DOCTOR_STATUS})
     @PatchMapping("/{doctorId}/approve")
     public ApiResponse<AdminDoctorApproveResponse> approveDoctor(
             @PathVariable Long doctorId
@@ -69,6 +75,7 @@ public class AdminDoctorController {
 
     // 의사 반려
     @Operation(summary = "의사 반려", description = "승인 대기 중인 의사를 반려(REJECTED) 상태로 변경합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND, ErrorCode.INVALID_DOCTOR_STATUS})
     @PatchMapping("/{doctorId}/reject")
     public ApiResponse<AdminDoctorRejectResponse> rejectDoctor(
             @PathVariable Long doctorId

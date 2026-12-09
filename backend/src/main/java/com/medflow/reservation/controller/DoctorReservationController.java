@@ -8,6 +8,9 @@ import com.medflow.reservation.dto.response.DoctorReservationPatientResponse;
 import com.medflow.reservation.dto.response.ReservationStatusResponse;
 import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.service.DoctorReservationService;
+import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.exception.ErrorCode;
+import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -31,12 +34,13 @@ public class DoctorReservationController {
     private final DoctorReservationService doctorReservationService;
 
     @Operation(summary = "의사 예약 목록 조회", description = "예약 날짜와 상태를 선택적으로 조합하여 조회합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND})
     @GetMapping
     public ApiResponse<DoctorReservationPageResponse> getDoctorReservations(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) ReservationStatus status,
-            @PageableDefault(size = 10) Pageable pageable
+            @ParameterObject @PageableDefault(size = 10) Pageable pageable
     ) {
         return ApiResponse.success(
                 doctorReservationService.getDoctorReservations(userPrincipal.getUserId(), date, status, pageable)
@@ -44,6 +48,7 @@ public class DoctorReservationController {
     }
 
     @Operation(summary = "예약 환자 정보 조회", description = "로그인한 의사에게 접수된 예약의 환자 정보를 조회합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND, ErrorCode.RESERVATION_NOT_FOUND, ErrorCode.PATIENT_NOT_FOUND})
     @GetMapping("/{reservationId}/patient")
     public ApiResponse<DoctorReservationPatientResponse> getReservationPatient(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
@@ -55,6 +60,7 @@ public class DoctorReservationController {
     }
 
     @Operation(summary = "예약 진료 완료", description = "담당 의사가 APPROVED 예약을 COMPLETED 상태로 변경합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND, ErrorCode.RESERVATION_NOT_FOUND, ErrorCode.INVALID_STATUS_CHANGE})
     @PatchMapping("/{reservationId}/status")
     public ApiResponse<ReservationStatusResponse> updateReservationStatus(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

@@ -4,6 +4,7 @@ import com.medflow.common.response.ApiResponse;
 import com.medflow.reservation.dto.response.AdminReservationPageResponse;
 import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.service.AdminReservationService;
+import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +37,7 @@ public class AdminReservationController {
             @RequestParam(required = false) Long patientId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) ReservationStatus status,
-            @PageableDefault(size = 20) Pageable pageable
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable
     ) {
         return ApiResponse.success(
                 adminReservationService.searchReservations(

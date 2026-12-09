@@ -6,6 +6,9 @@ import com.medflow.user.dto.response.AdminUserPageResponse;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
 import com.medflow.user.service.AdminUserService;
+import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.exception.ErrorCode;
+import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,7 @@ public class AdminUserController {
 
     // 단일 회원 조회
     @Operation(summary = "회원 상세 조회", description = "회원 ID로 회원 정보를 조회합니다.")
+    @ApiErrorCodes({ErrorCode.USER_NOT_FOUND})
     @GetMapping("/{userId}")
     public ApiResponse<AdminUserResponse> getUser(
             @PathVariable Long userId
@@ -44,7 +48,7 @@ public class AdminUserController {
     public ApiResponse<AdminUserPageResponse> getUsers(
             @RequestParam(required = false) UserRole role,
             @RequestParam(required = false) UserStatus status,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ApiResponse.success(
                 adminUserService.getUsers(role, status, pageable));

@@ -4,6 +4,8 @@ import com.medflow.security.principal.UserPrincipal;
 import com.medflow.common.response.ApiResponse;
 import com.medflow.questionnaire.dto.response.DoctorQuestionnaireAnalysisResponse;
 import com.medflow.questionnaire.service.DoctorQuestionnairesService;
+import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ public class DoctorQuestionnairesController {
 
     // 의사 담당 문진의 AI 분석 결과 조회
     @Operation(summary = "담당 문진 AI 분석 결과 조회", description = "로그인한 의사의 예약에 연결된 문진의 AI 분석 결과를 조회합니다.")
+    @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND, ErrorCode.QUESTIONNAIRE_NOT_FOUND, ErrorCode.QUESTIONNAIRE_RESERVATION_FORBIDDEN, ErrorCode.QUESTIONNAIRE_ANALYSIS_NOT_FOUND})
     @GetMapping("/{questionnaireId}/analysis")
     public ApiResponse<DoctorQuestionnaireAnalysisResponse> getQuestionnaireAnalysis(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

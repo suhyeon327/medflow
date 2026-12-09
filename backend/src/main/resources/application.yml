@@ -9,6 +9,7 @@ spring:
     open-in-view: false
 
 springdoc:
+  default-produces-media-type: application/json   # 모든 API가 ApiResponse를 JSON으로 반환하므로 응답 Content-Type을 */* 대신 application/json으로 문서화
   swagger-ui:
     path: /swagger-ui.html
     tags-sorter: alpha

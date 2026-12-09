@@ -5,6 +5,8 @@ import com.medflow.common.response.ApiResponse;
 import com.medflow.patient.dto.request.PatientUpdateRequest;
 import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.service.PatientService;
+import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,6 +26,7 @@ public class PatientController {
 
     // 환자 프로필 조회
     @Operation(summary = "내 환자 프로필 조회", description = "로그인한 환자의 프로필 정보를 조회합니다.")
+    @ApiErrorCodes({ErrorCode.PATIENT_NOT_FOUND})
     @GetMapping("/profile")
     public ApiResponse<PatientResponse> getPatientProfile(
             @AuthenticationPrincipal UserPrincipal userPrincipal
@@ -37,6 +40,7 @@ public class PatientController {
 
     // 환자 정보 수정
     @Operation(summary = "내 환자 프로필 수정", description = "로그인한 환자의 이름, 생년월일, 성별, 연락처를 수정합니다.")
+    @ApiErrorCodes({ErrorCode.PATIENT_NOT_FOUND})
     @PutMapping("/profile")
     public ApiResponse<PatientResponse> updatePatientProfile(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
