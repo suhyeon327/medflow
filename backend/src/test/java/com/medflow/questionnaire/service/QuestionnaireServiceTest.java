@@ -27,6 +27,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -61,7 +62,7 @@ class QuestionnaireServiceTest {
         Reservation reservation = reservation(10L, patient, ReservationStatus.APPROVED);
         QuestionnaireCreateRequest request = request(10L);
         mockFound(100L, patient, reservation);
-        when(questionnaireRepository.save(any(Questionnaire.class))).thenAnswer(invocation -> {
+        when(questionnaireRepository.saveAndFlush(any(Questionnaire.class))).thenAnswer(invocation -> {
             Questionnaire questionnaire = invocation.getArgument(0);
             ReflectionTestUtils.setField(questionnaire, "id", 20L);
             ReflectionTestUtils.setField(questionnaire, "createdAt", LocalDateTime.of(2026, 7, 29, 12, 0));
@@ -83,7 +84,7 @@ class QuestionnaireServiceTest {
         assertThat(response.medications()).isEqualTo("혈압약");
         assertThat(response.allergies()).isEqualTo("없음");
         assertThat(response.additionalNote()).isEqualTo("아침부터 악화됨");
-        verify(questionnaireRepository).save(any(Questionnaire.class));
+        verify(questionnaireRepository).saveAndFlush(any(Questionnaire.class));
         verify(questionnaireAnalysisRepository).save(argThat(
                 analysis -> analysis.getQuestionnaire().getId().equals(20L)
                         && analysis.getStatus() == QuestionnaireAnalysisStatus.PENDING
@@ -98,7 +99,7 @@ class QuestionnaireServiceTest {
         when(reservationRepository.findById(10L)).thenReturn(Optional.empty());
 
         assertError(ErrorCode.RESERVATION_NOT_FOUND, () -> questionnaireService.createQuestionnaire(100L, request(10L)));
-        verify(questionnaireRepository, never()).save(any());
+        verify(questionnaireRepository, never()).saveAndFlush(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
 
@@ -121,6 +122,21 @@ class QuestionnaireServiceTest {
 
         assertError(ErrorCode.QUESTIONNAIRE_ALREADY_EXISTS,
                 () -> questionnaireService.createQuestionnaire(100L, request(10L)));
+    }
+
+    @Test
+    void createQuestionnaire_fails_when_unique_constraint_violated_by_concurrent_request() {
+        // 동시 요청이 중복 확인을 함께 통과한 뒤 저장 시 유니크 제약에 걸리는 상황
+        Patient patient = patient(1L);
+        Reservation reservation = reservation(10L, patient, ReservationStatus.APPROVED);
+        mockFound(100L, patient, reservation);
+        when(questionnaireRepository.saveAndFlush(any(Questionnaire.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_questionnaire_reservation"));
+
+        assertError(ErrorCode.QUESTIONNAIRE_ALREADY_EXISTS,
+                () -> questionnaireService.createQuestionnaire(100L, request(10L)));
+        verify(questionnaireAnalysisRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any());
     }
 
     @Test
@@ -149,7 +165,7 @@ class QuestionnaireServiceTest {
                 () -> questionnaireService.createQuestionnaire(100L, request(10L))
         );
 
-        verify(questionnaireRepository, never()).save(any());
+        verify(questionnaireRepository, never()).saveAndFlush(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
 
@@ -169,7 +185,7 @@ class QuestionnaireServiceTest {
                 () -> questionnaireService.createQuestionnaire(100L, request(10L))
         );
 
-        verify(questionnaireRepository, never()).save(any());
+        verify(questionnaireRepository, never()).saveAndFlush(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
 
@@ -333,7 +349,7 @@ class QuestionnaireServiceTest {
         Reservation reservation = reservation(10L, patient, status);
         mockFound(100L, patient, reservation);
         assertError(errorCode, () -> questionnaireService.createQuestionnaire(100L, request(10L)));
-        verify(questionnaireRepository, never()).save(any());
+        verify(questionnaireRepository, never()).saveAndFlush(any());
         verify(eventPublisher, never()).publishEvent(any());
     }
 

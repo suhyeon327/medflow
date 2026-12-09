@@ -19,6 +19,7 @@ import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.repository.ReservationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,7 +68,13 @@ public class QuestionnaireService {
                 request.additionalNote()
         );
 
-        Questionnaire savedQuestionnaire = questionnaireRepository.save(questionnaire);
+        // 문진 동시 작성 시 유니크 제약 위반을 중복 문진 오류(409)로 처리
+        Questionnaire savedQuestionnaire;
+        try {
+            savedQuestionnaire = questionnaireRepository.saveAndFlush(questionnaire);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.QUESTIONNAIRE_ALREADY_EXISTS);
+        }
         questionnaireAnalysisRepository.save(QuestionnaireAnalysis.pending(savedQuestionnaire));
         eventPublisher.publishEvent(new QuestionnaireAnalysisRequestedEvent(savedQuestionnaire.getId()));
 
