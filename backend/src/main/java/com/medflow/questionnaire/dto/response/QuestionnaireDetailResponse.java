@@ -4,7 +4,14 @@ import com.medflow.questionnaire.entity.Questionnaire;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+// null 값도 생략하지 않고 직렬화되므로 모든 필드는 항상 포함되고, types에 null이 있는 필드만 null일 수 있음
+@Schema(requiredProperties = {
+        "questionnaireId", "reservationId", "patientId", "chiefComplaint", "symptomStartedAt",
+        "symptomDescription", "painLevel", "temperature", "associatedSymptoms", "medicalHistory",
+        "medications", "allergies", "additionalNote", "createdAt", "updatedAt"
+})
 public record QuestionnaireDetailResponse(
         Long questionnaireId,
         Long reservationId,
@@ -12,13 +19,13 @@ public record QuestionnaireDetailResponse(
         String chiefComplaint,
         LocalDateTime symptomStartedAt,
         String symptomDescription,
-        Integer painLevel,
-        BigDecimal temperature,
-        String associatedSymptoms,
-        String medicalHistory,
-        String medications,
-        String allergies,
-        String additionalNote,
+        @Schema(types = {"integer", "null"}) Integer painLevel,
+        @Schema(types = {"number", "null"}) BigDecimal temperature,
+        @Schema(types = {"string", "null"}) String associatedSymptoms,
+        @Schema(types = {"string", "null"}) String medicalHistory,
+        @Schema(types = {"string", "null"}) String medications,
+        @Schema(types = {"string", "null"}) String allergies,
+        @Schema(types = {"string", "null"}) String additionalNote,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {

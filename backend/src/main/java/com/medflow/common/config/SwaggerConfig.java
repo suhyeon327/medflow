@@ -266,7 +266,9 @@ public class SwaggerConfig {
                 if (resolved == null) {
                     return null;
                 }
-                applyNotBlank(findModel(resolved, context), Json.mapper().constructType(type.getType()).getRawClass());
+                Schema<?> model = findModel(resolved, context);
+                applyNotBlank(model, Json.mapper().constructType(type.getType()).getRawClass());
+                applyNullableEnum(model);
                 return resolved;
             }
         };
@@ -282,6 +284,22 @@ public class SwaggerConfig {
         return ref.startsWith(SCHEMA_REF_PREFIX)
                 ? definedModels.get(ref.substring(SCHEMA_REF_PREFIX.length()))
                 : null;
+    }
+
+    // types에 null을 넣은 enum 필드는 enum 목록에도 null이 있어야 null 값이 유효하므로 목록에 null을 추가
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void applyNullableEnum(Schema<?> model) {
+        if (model == null || model.getProperties() == null) {
+            return;
+        }
+        for (Schema property : model.getProperties().values()) {
+            if (property.getTypes() != null
+                    && property.getTypes().contains("null")
+                    && property.getEnum() != null
+                    && !property.getEnum().contains(null)) {
+                property.getEnum().add(null);
+            }
+        }
     }
 
     private void applyNotBlank(Schema<?> model, Class<?> modelClass) {
