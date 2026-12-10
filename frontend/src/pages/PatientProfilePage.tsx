@@ -50,9 +50,10 @@ export function PatientProfilePage() {
       setValidationMessage("이름을 입력해 주세요.");
       return;
     }
-    if (!/^\d{10,11}$/.test(request.phone)) {
+    // 회원가입과 같은 규칙 - 하이픈은 선택이며 서버에서 숫자만 저장한다
+    if (!/^\d{3}-?\d{3,4}-?\d{4}$/.test(request.phone)) {
       setValidationMessage(
-        "전화번호는 하이픈 없이 10~11자리 숫자로 입력해 주세요.",
+        "전화번호 형식이 올바르지 않습니다. (예: 010-1234-5678)",
       );
       return;
     }
@@ -136,10 +137,9 @@ export function PatientProfilePage() {
           <input
             id="patientPhone"
             type="tel"
-            inputMode="numeric"
             required
-            pattern="[0-9]{10,11}"
-            placeholder="01012345678"
+            pattern="\d{3}-?\d{3,4}-?\d{4}"
+            placeholder="010-1234-5678"
             value={form.phone}
             onChange={(event) =>
               setForm({ ...form, phone: event.target.value })
@@ -147,7 +147,7 @@ export function PatientProfilePage() {
             className="w-full rounded-md border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
           />
           <p className="mt-1 text-xs text-slate-500">
-            하이픈 없이 숫자만 입력해 주세요.
+            하이픈(-)은 넣어도 되고 빼도 됩니다.
           </p>
         </div>
         {(validationMessage || updateMutation.isError) && (
