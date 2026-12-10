@@ -35,6 +35,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -117,7 +118,7 @@ class AuthenticationFlowTest {
         Patient savedPatient = mock(Patient.class);
 
         when(passwordEncoder.encode("password123!")).thenReturn("encoded-password");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
+        when(userRepository.saveAndFlush(any(User.class))).thenReturn(savedUser);
         when(savedUser.getId()).thenReturn(1L);
         when(savedUser.getEmail()).thenReturn("patient@example.com");
         when(savedUser.getRole()).thenReturn(UserRole.PATIENT);
@@ -143,11 +144,11 @@ class AuthenticationFlowTest {
 
         when(hospitalRepository.findById(1L)).thenReturn(Optional.of(hospital));
         when(passwordEncoder.encode("password123!")).thenReturn("encoded-password");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
+        when(userRepository.saveAndFlush(any(User.class))).thenReturn(savedUser);
         when(savedUser.getId()).thenReturn(2L);
         when(savedUser.getEmail()).thenReturn("doctor@example.com");
         when(savedUser.getRole()).thenReturn(UserRole.DOCTOR);
-        when(doctorRepository.save(any(Doctor.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(doctorRepository.saveAndFlush(any(Doctor.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         SignupResponse response = userService.signup(request);
 
@@ -155,7 +156,7 @@ class AuthenticationFlowTest {
         assertThat(response.role()).isEqualTo(UserRole.DOCTOR);
         assertThat(response.profileStatus()).isEqualTo(DoctorStatus.PENDING);
         ArgumentCaptor<Doctor> doctorCaptor = ArgumentCaptor.forClass(Doctor.class);
-        verify(doctorRepository).save(doctorCaptor.capture());
+        verify(doctorRepository).saveAndFlush(doctorCaptor.capture());
         assertThat(doctorCaptor.getValue().getStatus()).isEqualTo(DoctorStatus.PENDING);
     }
 
@@ -224,7 +225,7 @@ class AuthenticationFlowTest {
 
         assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
-        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, never()).saveAndFlush(any(User.class));
     }
 
     @Test
@@ -235,7 +236,39 @@ class AuthenticationFlowTest {
 
         assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(BusinessException.class);
-        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, never()).saveAndFlush(any(User.class));
+    }
+
+    @Test
+    void signup_whenEmailUniqueConstraintViolated_throwsEmailAlreadyExists() {
+        // 동시 가입으로 사전 확인은 통과했지만 저장 시 이메일 유니크 제약에 걸린 경우
+        SignupRequest request = patientSignupRequest();
+        when(passwordEncoder.encode("password123!")).thenReturn("encoded-password");
+        when(userRepository.saveAndFlush(any(User.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate email"));
+
+        assertThatThrownBy(() -> userService.signup(request))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.EMAIL_ALREADY_EXISTS);
+        verify(patientRepository, never()).save(any(Patient.class));
+    }
+
+    @Test
+    void signup_whenLicenseUniqueConstraintViolated_throwsDoctorAlreadyExists() {
+        // 동시 가입으로 사전 확인은 통과했지만 저장 시 면허번호 유니크 제약에 걸린 경우
+        SignupRequest request = doctorSignupRequest();
+        User savedUser = mock(User.class);
+        when(hospitalRepository.findById(1L)).thenReturn(Optional.of(mock(Hospital.class)));
+        when(passwordEncoder.encode("password123!")).thenReturn("encoded-password");
+        when(userRepository.saveAndFlush(any(User.class))).thenReturn(savedUser);
+        when(doctorRepository.saveAndFlush(any(Doctor.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate license"));
+
+        assertThatThrownBy(() -> userService.signup(request))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.DOCTOR_ALREADY_EXISTS);
     }
 
     @Test
@@ -244,7 +277,7 @@ class AuthenticationFlowTest {
         User savedUser = mock(User.class);
         when(savedUser.getId()).thenReturn(1L);
         when(passwordEncoder.encode("password123!")).thenReturn("encoded-password");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
+        when(userRepository.saveAndFlush(any(User.class))).thenReturn(savedUser);
         when(patientRepository.existsByUserId(1L)).thenReturn(true);
 
         assertThatThrownBy(() -> userService.signup(request))
@@ -257,13 +290,13 @@ class AuthenticationFlowTest {
         SignupRequest request = patientSignupRequest();
         User savedUser = mock(User.class);
         when(passwordEncoder.encode("password123!")).thenReturn("encoded-password");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
+        when(userRepository.saveAndFlush(any(User.class))).thenReturn(savedUser);
         when(patientRepository.save(any(Patient.class)))
                 .thenThrow(new IllegalStateException("프로필 저장 실패"));
 
         assertThatThrownBy(() -> userService.signup(request))
                 .isInstanceOf(IllegalStateException.class);
-        verify(userRepository).save(any(User.class));
+        verify(userRepository).saveAndFlush(any(User.class));
     }
 
     @Test

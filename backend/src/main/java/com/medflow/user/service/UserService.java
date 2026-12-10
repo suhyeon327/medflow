@@ -19,6 +19,7 @@ import com.medflow.user.entity.User;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,7 +81,13 @@ public class UserService {
         );
 
         // 데이터베이스에 User 저장
-        User savedUser = userRepository.save(user);
+        // 같은 이메일로 동시에 가입하면 사전 확인을 함께 통과하므로, 유니크 제약 위반을 이메일 중복 오류(409)로 처리
+        User savedUser;
+        try {
+            savedUser = userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
+        }
 
         // 환자인 경우
         if (request.role() == UserRole.PATIENT) {
@@ -170,7 +177,13 @@ public class UserService {
                 request.licenseNumber(),
                 request.specialty()
         );
-        Doctor savedDoctor = doctorRepository.save(doctor);
+        // 같은 면허번호로 동시에 가입하면 사전 확인을 함께 통과하므로, 유니크 제약 위반을 면허번호 중복 오류(409)로 처리
+        Doctor savedDoctor;
+        try {
+            savedDoctor = doctorRepository.saveAndFlush(doctor);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.DOCTOR_ALREADY_EXISTS);
+        }
 
         return SignupResponse.from(user, savedDoctor);
     }
