@@ -18,7 +18,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.hibernate.query.sqm.UnknownPathException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mapping.PropertyReferenceException;
+import org.springframework.data.util.TypeInformation;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -31,7 +35,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -126,6 +132,61 @@ class AdminUserControllerTest {
                         .with(user(userDetails(1L, UserRole.ADMIN))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void 존재하지_않는_정렬_필드는_BadRequest를_반환한다() throws Exception {
+        // given - Spring Data 메서드 쿼리가 정렬 필드를 찾지 못한 경우
+        when(adminUserService.getUsers(any(), any(), any(Pageable.class)))
+                .thenThrow(new PropertyReferenceException("foo", TypeInformation.of(User.class), List.of()));
+
+        // when & then
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .with(user(userDetails(1L, UserRole.ADMIN)))
+                        .param("sort", "foo"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.message").value("Invalid request parameter: sort"));
+    }
+
+    @Test
+    void Query_쿼리의_존재하지_않는_정렬_필드는_BadRequest를_반환한다() throws Exception {
+        // given - @Query 쿼리에 덧붙인 정렬 필드를 Hibernate가 찾지 못한 경우
+        when(adminUserService.getUsers(any(), any(), any(Pageable.class)))
+                .thenThrow(new InvalidDataAccessApiUsageException(
+                        "invalid sort", new IllegalArgumentException(
+                                new UnknownPathException("Could not resolve attribute 'foo'"))));
+
+        // when & then
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .with(user(userDetails(1L, UserRole.ADMIN)))
+                        .param("sort", "foo"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.message").value("Invalid request parameter: sort"));
+    }
+
+    @Test
+    void 정렬_오류가_아닌_데이터_접근_오류는_서버_오류를_반환한다() throws Exception {
+        // given
+        when(adminUserService.getUsers(any(), any(), any(Pageable.class)))
+                .thenThrow(new InvalidDataAccessApiUsageException("other error"));
+
+        // when & then
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .with(user(userDetails(1L, UserRole.ADMIN))))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error.code").value("INTERNAL_SERVER_ERROR"));
+    }
+
+    @Test
+    void 지원하지_않는_HTTP_메서드는_MethodNotAllowed를_반환한다() throws Exception {
+        // when & then
+        mockMvc.perform(delete("/api/v1/admin/users/{userId}", 10L)
+                        .with(user(userDetails(1L, UserRole.ADMIN))))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", "GET"))
+                .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
     }
 
     private AdminUserResponse userResponse() {

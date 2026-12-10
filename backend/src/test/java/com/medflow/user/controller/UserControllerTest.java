@@ -95,4 +95,13 @@ class UserControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
     }
+
+    @Test
+    void signup_withUnsupportedContentType_returnsUnsupportedMediaType() throws Exception {
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType("text/plain")
+                        .content("email=user@example.com"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.error.code").value("UNSUPPORTED_MEDIA_TYPE"));
+    }
 }
