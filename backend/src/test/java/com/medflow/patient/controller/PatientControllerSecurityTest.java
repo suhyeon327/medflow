@@ -139,7 +139,7 @@ class PatientControllerSecurityTest {
                                   "name": "홍길동",
                                   "birth": "1999-05-20",
                                   "gender": "MALE",
-                                  "phone": "010-1234-5678"
+                                  "phone": "010-12-34"
                                 }
                                 """))
                 .andExpect(status().isBadRequest())

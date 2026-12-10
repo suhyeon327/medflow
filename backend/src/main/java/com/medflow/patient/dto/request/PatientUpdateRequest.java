@@ -1,6 +1,7 @@
 package com.medflow.patient.dto.request;
 
 import com.medflow.patient.entity.Gender;
+import com.medflow.patient.entity.Patient;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -20,10 +21,10 @@ public record PatientUpdateRequest(
     @NotNull(message = "성별은 필수입니다.")
     Gender gender,
 
+    // 회원가입과 같은 규칙 - 하이픈은 선택이며 저장 시 숫자만 남긴다
     @NotBlank
-    @Size(max = 11, message = "전화번호는 11자 이하여야 합니다.")
     @Pattern(
-            regexp = "^\\d{10,11}$",
+            regexp = Patient.PHONE_REGEXP,
             message = "전화번호 형식이 올바르지 않습니다."
     )
     String phone

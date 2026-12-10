@@ -155,7 +155,7 @@ public class UserService {
                 request.name(),
                 request.birth(),
                 request.gender(),
-                request.phone().replace("-", "")
+                request.phone()
         );
 
         // Patient 저장

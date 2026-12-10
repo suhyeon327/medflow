@@ -16,6 +16,9 @@ import java.time.LocalDate;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Patient extends BaseEntity {
 
+    // 전화번호 입력 형식 - 하이픈은 선택이며, 저장 시에는 하이픈을 제거한 숫자 10~11자리로 저장
+    public static final String PHONE_REGEXP = "^\\d{3}-?\\d{3,4}-?\\d{4}$";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -52,7 +55,7 @@ public class Patient extends BaseEntity {
         this.name = name;
         this.birth = birth;
         this.gender = gender;
-        this.phone = phone;
+        this.phone = normalizePhone(phone);
     }
 
     public static Patient create(
@@ -74,6 +77,11 @@ public class Patient extends BaseEntity {
         this.name = name;
         this.birth = birth;
         this.gender = gender;
-        this.phone = phone;
+        this.phone = normalizePhone(phone);
+    }
+
+    // 회원가입과 프로필 수정 모두 같은 형식(숫자만)으로 저장되도록 하이픈 제거
+    private static String normalizePhone(String phone) {
+        return phone == null ? null : phone.replace("-", "");
     }
 }

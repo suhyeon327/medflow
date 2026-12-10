@@ -58,10 +58,24 @@ class PatientUpdateRequestValidationTest {
     }
 
     @Test
-    void 전화번호에_하이픈이_포함되면_Validation에_실패한다() {
+    void 전화번호에_하이픈이_포함되어도_회원가입과_같이_Validation을_통과한다() {
         // given
         PatientUpdateRequest request = new PatientUpdateRequest(
                 "홍길동", LocalDate.of(1999, 5, 20), Gender.MALE, "010-1234-5678"
+        );
+
+        // when
+        var violations = validator.validate(request);
+
+        // then
+        assertThat(violations).isEmpty();
+    }
+
+    @Test
+    void 하이픈_위치가_올바르지_않으면_Validation에_실패한다() {
+        // given
+        PatientUpdateRequest request = new PatientUpdateRequest(
+                "홍길동", LocalDate.of(1999, 5, 20), Gender.MALE, "01-01234-5678"
         );
 
         // when
