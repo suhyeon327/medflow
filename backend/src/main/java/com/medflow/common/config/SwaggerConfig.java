@@ -24,6 +24,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.DefaultParameterNameDiscoverer;
@@ -39,6 +40,7 @@ import org.springframework.web.method.HandlerMethod;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.time.LocalTime;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,6 +61,14 @@ public class SwaggerConfig {
     // Hibernate Validator 기본 메시지 번들 (메시지를 지정하지 않은 제약 조건이 사용하는 메시지)
     private static final String DEFAULT_VALIDATION_MESSAGES = "org.hibernate.validator.ValidationMessages";
     private static final ParameterNameDiscoverer PARAMETER_NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
+
+    // LocalTime 형식 표시: 기본 Jackson 설정으로 응답은 HH:mm:ss로 직렬화되고, 요청은 HH:mm과 HH:mm:ss를 모두 받음
+    static {
+        SpringDocUtils.getConfig().replaceWithSchema(LocalTime.class, new StringSchema()
+                .pattern("^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$")
+                .example("09:00:00")
+                .description("시각(HH:mm:ss). 요청 시 HH:mm도 허용"));
+    }
 
     @Bean
     public OpenAPI openAPI() {
