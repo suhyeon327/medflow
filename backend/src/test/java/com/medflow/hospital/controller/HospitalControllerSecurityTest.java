@@ -13,6 +13,7 @@ import com.medflow.hospital.dto.response.HospitalPageResponse;
 import com.medflow.hospital.dto.response.HospitalSummaryResponse;
 import com.medflow.hospital.dto.response.AdminHospitalPageResponse;
 import com.medflow.hospital.dto.response.AdminHospitalResponse;
+import com.medflow.hospital.entity.Hospital;
 import com.medflow.hospital.entity.HospitalStatus;
 import com.medflow.hospital.service.AdminHospitalService;
 import com.medflow.hospital.service.HospitalService;
@@ -28,6 +29,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mapping.PropertyReferenceException;
+import org.springframework.data.util.TypeInformation;
 
 import java.util.List;
 import java.time.LocalDateTime;
@@ -255,6 +258,21 @@ class HospitalControllerSecurityTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.error.code").value("HOSPITAL_001"));
+    }
+
+    @Test
+    void adminHospitalList_withUnknownSortProperty_returnsBadRequest() throws Exception {
+        // given - Spring Data 기본 findAll이 정렬 필드를 찾지 못한 경우
+        when(adminHospitalService.getHospitals(any(Pageable.class)))
+                .thenThrow(new PropertyReferenceException("foo", TypeInformation.of(Hospital.class), List.of()));
+
+        // when & then
+        mockMvc.perform(get("/api/v1/admin/hospitals")
+                        .with(user(userDetails(1L, UserRole.ADMIN)))
+                        .param("sort", "foo"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.message").value("Invalid request parameter: sort"));
     }
 
     private UserPrincipal userDetails(Long userId, UserRole role) {
