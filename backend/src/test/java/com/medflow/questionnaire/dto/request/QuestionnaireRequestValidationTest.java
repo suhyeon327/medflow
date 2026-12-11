@@ -3,7 +3,10 @@ package com.medflow.questionnaire.dto.request;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +61,38 @@ class QuestionnaireRequestValidationTest {
                         "allergies",
                         "additionalNote"
                 );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"30.0", "36.5", "45.0"})
+    void 체온이_허용_범위_안이면_Validation을_통과한다(String temperature) {
+        assertThat(validator.validate(createRequest(new BigDecimal(temperature)))).isEmpty();
+        assertThat(validator.validate(updateRequest(new BigDecimal(temperature)))).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"29.9", "45.1", "1000", "36.55"})
+    void 체온이_허용_범위를_벗어나면_Validation에_실패한다(String temperature) {
+        assertThat(validator.validate(createRequest(new BigDecimal(temperature))))
+                .extracting(violation -> violation.getPropertyPath().toString())
+                .containsOnly("temperature");
+        assertThat(validator.validate(updateRequest(new BigDecimal(temperature))))
+                .extracting(violation -> violation.getPropertyPath().toString())
+                .containsOnly("temperature");
+    }
+
+    private QuestionnaireCreateRequest createRequest(BigDecimal temperature) {
+        return new QuestionnaireCreateRequest(
+                1L, "두통", LocalDateTime.of(2026, 9, 16, 9, 0), "머리가 아픕니다.",
+                null, temperature, null, null, null, null, null
+        );
+    }
+
+    private QuestionnaireUpdateRequest updateRequest(BigDecimal temperature) {
+        return new QuestionnaireUpdateRequest(
+                "두통", LocalDateTime.of(2026, 9, 16, 9, 0), "머리가 아픕니다.",
+                null, temperature, null, null, null, null, null
+        );
     }
 
     private QuestionnaireCreateRequest createRequest(int chiefComplaintLength, int textLength) {
