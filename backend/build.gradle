@@ -50,4 +50,7 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// OS 환경 변수(AI_PROVIDER)는 application-test.yml보다 우선하므로, 실행 환경과 관계없이 테스트가 실제 AI API를 호출하지 않도록
+	// 환경 변수보다 우선하는 시스템 프로퍼티로 Fake 분석기를 지정
+	systemProperty 'ai.provider', 'fake'
 }
