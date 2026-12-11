@@ -24,9 +24,14 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import jakarta.validation.MessageInterpolator;
 import jakarta.validation.Valid;
+import jakarta.validation.ValidationException;
+import jakarta.validation.ValidatorFactory;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.metadata.BeanDescriptor;
+import jakarta.validation.metadata.ConstraintDescriptor;
+import jakarta.validation.metadata.PropertyDescriptor;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.context.annotation.Bean;
@@ -35,24 +40,24 @@ import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.method.HandlerMethod;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.MissingResourceException;
-import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -65,8 +70,9 @@ public class SwaggerConfig {
     private static final String UNSUPPORTED_MEDIA_TYPE_CODE = "UNSUPPORTED_MEDIA_TYPE";
     private static final String SORT_PARAMETER = "sort";
     private static final String EXAMPLE_TIMESTAMP = "2026-12-09T10:00:00";
-    // Hibernate Validator 기본 메시지 번들 (메시지를 지정하지 않은 제약 조건이 사용하는 메시지)
-    private static final String DEFAULT_VALIDATION_MESSAGES = "org.hibernate.validator.ValidationMessages";
+    // GlobalExceptionHandler.handleException()이 처리하지 못한 예외에 응답하는 코드와 메시지
+    private static final String INTERNAL_SERVER_ERROR_CODE = "INTERNAL_SERVER_ERROR";
+    private static final String INTERNAL_SERVER_ERROR_MESSAGE = "서버 오류가 발생했습니다.";
     private static final ParameterNameDiscoverer PARAMETER_NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 
     // LocalTime 형식 표시: 기본 Jackson 설정으로 응답은 HH:mm:ss로 직렬화되고, 요청은 HH:mm과 HH:mm:ss를 모두 받음
@@ -119,13 +125,14 @@ public class SwaggerConfig {
     // - 403: @PreAuthorize가 적용된 API
     // - 415: @RequestBody가 있는 API에 지원하지 않는 Content-Type으로 요청
     // - 그 외: @ApiErrorCodes에 명시한 ErrorCode
+    // - 500: 처리하지 못한 예외는 모든 API에서 GlobalExceptionHandler.handleException()이 응답
     // 같은 상태 코드를 직접 선언한 API는 직접 선언한 내용을 유지함
     @Bean
-    public OperationCustomizer errorResponseCustomizer() {
+    public OperationCustomizer errorResponseCustomizer(ValidatorFactory validatorFactory) {
         return (operation, handlerMethod) -> {
             Map<Integer, Map<String, Example>> examplesByStatus = new TreeMap<>();
 
-            addRequestErrors(examplesByStatus, handlerMethod);
+            addRequestErrors(examplesByStatus, handlerMethod, validatorFactory);
             applySort(operation, examplesByStatus, handlerMethod);
 
             if (requiresAuthentication(operation)) {
@@ -141,6 +148,9 @@ public class SwaggerConfig {
                     addErrorCode(examplesByStatus, errorCode);
                 }
             }
+            addExample(examplesByStatus, 500, INTERNAL_SERVER_ERROR_CODE,
+                    "처리하지 못한 서버 오류",
+                    INTERNAL_SERVER_ERROR_CODE, INTERNAL_SERVER_ERROR_MESSAGE);
 
             if (operation.getResponses() == null) {
                 operation.setResponses(new ApiResponses());
@@ -157,16 +167,17 @@ public class SwaggerConfig {
     }
 
     // 요청값 관련 400 오류: GlobalExceptionHandler가 모두 VALIDATION_ERROR 코드로 응답
-    private void addRequestErrors(Map<Integer, Map<String, Example>> examplesByStatus, HandlerMethod handlerMethod) {
+    private void addRequestErrors(
+            Map<Integer, Map<String, Example>> examplesByStatus,
+            HandlerMethod handlerMethod,
+            ValidatorFactory validatorFactory
+    ) {
         for (MethodParameter parameter : handlerMethod.getMethodParameters()) {
             parameter.initParameterNameDiscovery(PARAMETER_NAME_DISCOVERER);
 
             if (parameter.hasParameterAnnotation(RequestBody.class)) {
                 if (parameter.hasParameterAnnotation(Valid.class)) {
-                    // MethodArgumentNotValidException: 검증에 실패한 필드 중 하나의 메시지를 반환
-                    addExample(examplesByStatus, 400, VALIDATION_ERROR_CODE,
-                            "요청값 검증 실패 (검증에 실패한 필드 중 하나의 메시지)",
-                            VALIDATION_ERROR_CODE, validationMessage(parameter.getParameterType()));
+                    addValidationErrors(examplesByStatus, parameter.getParameterType(), validatorFactory);
                 }
                 // HttpMessageNotReadableException: 본문 누락, JSON 형식 오류, Enum·날짜 값 변환 실패
                 addExample(examplesByStatus, 400, "INVALID_BODY",
@@ -228,32 +239,86 @@ public class SwaggerConfig {
         return null;
     }
 
-    // 첫 번째 필수(@NotNull·@NotBlank) 필드의 검증 메시지를 예시로 사용
-    // 메시지를 지정하지 않은 경우 Bean Validation 기본 메시지(한국어)를 사용하며, 실제 메시지는 요청 Locale에 따라 달라짐
-    private String validationMessage(Class<?> requestType) {
-        for (Field field : requestType.getDeclaredFields()) {
-            for (Class<? extends Annotation> required : List.of(NotNull.class, NotBlank.class)) {
-                Annotation annotation = field.getAnnotation(required);
-                if (annotation == null) {
-                    continue;
-                }
-                String message = (String) AnnotationUtils.getValue(annotation, "message");
-                return resolveDefaultMessage(message);
-            }
+    // MethodArgumentNotValidException: 검증에 실패한 필드 중 하나의 메시지를 반환하므로
+    // 요청 DTO의 모든 제약 조건(@Valid로 중첩된 DTO 포함)을 제약 조건마다 예시 하나로 추가
+    private void addValidationErrors(
+            Map<Integer, Map<String, Example>> examplesByStatus,
+            Class<?> requestType,
+            ValidatorFactory validatorFactory
+    ) {
+        int before = examplesByStatus.getOrDefault(400, Map.of()).size();
+        addConstraintExamples(examplesByStatus, requestType, "", validatorFactory, new HashSet<>());
+        if (examplesByStatus.getOrDefault(400, Map.of()).size() == before) {
+            addExample(examplesByStatus, 400, VALIDATION_ERROR_CODE,
+                    "요청값 검증 실패",
+                    VALIDATION_ERROR_CODE, "요청값이 올바르지 않습니다.");
         }
-        return "요청값이 올바르지 않습니다.";
     }
 
-    private String resolveDefaultMessage(String message) {
-        if (message == null || !message.startsWith("{") || !message.endsWith("}")) {
-            return message;
+    // 실제 검증과 같은 Validator 메타데이터를 사용하고, 필드 선언 순서대로 예시를 추가
+    private void addConstraintExamples(
+            Map<Integer, Map<String, Example>> examplesByStatus,
+            Class<?> type,
+            String pathPrefix,
+            ValidatorFactory validatorFactory,
+            Set<Class<?>> visited
+    ) {
+        if (!visited.add(type)) {
+            return;
         }
-        String key = message.substring(1, message.length() - 1);
-        try {
-            return ResourceBundle.getBundle(DEFAULT_VALIDATION_MESSAGES, Locale.KOREAN).getString(key);
-        } catch (MissingResourceException e) {
-            return message;
+        BeanDescriptor beanDescriptor = validatorFactory.getValidator().getConstraintsForClass(type);
+        for (Field field : declaredFields(type)) {
+            PropertyDescriptor property = beanDescriptor.getConstraintsForProperty(field.getName());
+            if (property == null) {
+                continue;
+            }
+            String path = pathPrefix + propertyName(field);
+            property.getConstraintDescriptors().stream()
+                    .sorted(Comparator.comparing(descriptor -> descriptor.getAnnotation().annotationType().getSimpleName()))
+                    .forEach(descriptor -> {
+                        String constraint = descriptor.getAnnotation().annotationType().getSimpleName();
+                        addExample(examplesByStatus, 400, VALIDATION_ERROR_CODE + "_" + path + "_" + constraint,
+                                path + " 검증 실패 (@" + constraint + ")",
+                                VALIDATION_ERROR_CODE, interpolate(descriptor, validatorFactory));
+                    });
+            if (property.isCascaded()) {
+                addConstraintExamples(examplesByStatus, property.getElementClass(), path + ".", validatorFactory, visited);
+            }
         }
+        // 순환 참조만 막고, 같은 DTO가 다른 필드에 중첩된 경우는 다시 추가
+        visited.remove(type);
+    }
+
+    // 상위 클래스 필드를 먼저, 각 클래스 안에서는 선언 순서대로 반환
+    private List<Field> declaredFields(Class<?> type) {
+        List<Field> fields = new ArrayList<>();
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            fields.addAll(0, List.of(current.getDeclaredFields()));
+        }
+        return fields;
+    }
+
+    // 메시지를 지정하지 않은 제약 조건은 Bean Validation 기본 메시지({max} 등 속성값 포함)를 한국어로 해석
+    // 실제 메시지는 요청 Locale에 따라 달라질 수 있음
+    private String interpolate(ConstraintDescriptor<?> descriptor, ValidatorFactory validatorFactory) {
+        MessageInterpolator.Context context = new MessageInterpolator.Context() {
+            @Override
+            public ConstraintDescriptor<?> getConstraintDescriptor() {
+                return descriptor;
+            }
+
+            @Override
+            public Object getValidatedValue() {
+                return null;
+            }
+
+            @Override
+            public <T> T unwrap(Class<T> type) {
+                throw new ValidationException("지원하지 않는 타입입니다: " + type.getName());
+            }
+        };
+        return validatorFactory.getMessageInterpolator()
+                .interpolate(descriptor.getMessageTemplate(), context, Locale.KOREAN);
     }
 
     // 전역 보안 요구사항이 적용되는 경우(operation에 별도 지정 없음) 또는 보안 요구사항이 지정된 경우 인증 필요
@@ -338,6 +403,7 @@ public class SwaggerConfig {
     // ApiResponse<T> 스키마는 성공 응답에만 쓰이므로(실패 응답은 ErrorApiResponse) 실제 성공 응답 구조로 보정
     // - ApiResponse.success()는 error가 null이라 @JsonInclude(NON_NULL)로 항상 생략됨
     // - ApiResponse<Void>는 data도 null이라 항상 생략됨
+    // - 그 외 성공 응답은 컨트롤러가 null이 아닌 응답 DTO를 data로 반환하므로 data를 필수로 표시
     private void applySuccessWrapper(Schema<?> model, JavaType javaType) {
         if (model == null || model.getProperties() == null || javaType.getRawClass() != ApiResponse.class) {
             return;
@@ -346,6 +412,11 @@ public class SwaggerConfig {
         JavaType dataType = javaType.containedType(0);
         if (dataType != null && dataType.getRawClass() == Void.class) {
             model.getProperties().remove("data");
+            return;
+        }
+        if (model.getProperties().containsKey("data")
+                && (model.getRequired() == null || !model.getRequired().contains("data"))) {
+            model.addRequiredItem("data");
         }
     }
 
