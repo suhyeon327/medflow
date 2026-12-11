@@ -4,7 +4,7 @@ import com.medflow.security.principal.UserPrincipal;
 import com.medflow.common.response.ApiResponse;
 import com.medflow.questionnaire.dto.response.DoctorQuestionnaireAnalysisResponse;
 import com.medflow.questionnaire.service.DoctorQuestionnairesService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

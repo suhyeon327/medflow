@@ -8,7 +8,8 @@ import com.medflow.reservation.dto.response.DoctorReservationPatientResponse;
 import com.medflow.reservation.dto.response.ReservationStatusResponse;
 import com.medflow.reservation.entity.ReservationStatus;
 import com.medflow.reservation.service.DoctorReservationService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
+import com.medflow.common.openapi.ApiSort;
 import com.medflow.common.exception.ErrorCode;
 import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +36,7 @@ public class DoctorReservationController {
 
     @Operation(summary = "의사 예약 목록 조회", description = "예약 날짜와 상태를 선택적으로 조합하여 조회합니다.")
     @ApiErrorCodes({ErrorCode.DOCTOR_NOT_FOUND})
+    @ApiSort(rejectsUnknownProperty = false, description = "지원 속성: reservationDate, startTime, reservationStatus (형식: property,(asc|desc)). 그 외 속성은 무시됩니다. 적용할 정렬이 없으면 reservationDate 오름차순, startTime 오름차순으로 정렬합니다.")
     @GetMapping
     public ApiResponse<DoctorReservationPageResponse> getDoctorReservations(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

@@ -4,7 +4,7 @@ import com.medflow.common.response.ApiResponse;
 import com.medflow.doctor.dto.response.AvailableDoctorScheduleResponse;
 import com.medflow.doctor.dto.response.DoctorDetailResponse;
 import com.medflow.doctor.service.PublicDoctorService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.Operation;

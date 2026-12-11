@@ -7,7 +7,7 @@ import com.medflow.user.dto.request.WithdrawRequest;
 import com.medflow.user.dto.response.SignupResponse;
 import com.medflow.user.dto.response.WithdrawResponse;
 import com.medflow.user.service.UserService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.Operation;

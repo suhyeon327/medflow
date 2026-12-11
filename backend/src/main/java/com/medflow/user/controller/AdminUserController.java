@@ -6,7 +6,8 @@ import com.medflow.user.dto.response.AdminUserPageResponse;
 import com.medflow.user.entity.UserRole;
 import com.medflow.user.entity.UserStatus;
 import com.medflow.user.service.AdminUserService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
+import com.medflow.common.openapi.ApiSort;
 import com.medflow.common.exception.ErrorCode;
 import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,6 +45,7 @@ public class AdminUserController {
 
     // 전체 회원 조회 및 필터링
     @Operation(summary = "회원 목록 조회", description = "회원 목록을 페이지 단위로 조회합니다. 역할과 상태로 필터링할 수 있으며 기본 정렬은 최근 가입순입니다.")
+    @ApiSort(rejectsUnknownProperty = true, description = "User 엔티티 속성명으로 정렬합니다(형식: property,(asc|desc), 여러 개 지정 가능). 지정하지 않으면 createdAt,DESC입니다. 존재하지 않는 속성이면 400을 반환합니다.")
     @GetMapping
     public ApiResponse<AdminUserPageResponse> getUsers(
             @RequestParam(required = false) UserRole role,

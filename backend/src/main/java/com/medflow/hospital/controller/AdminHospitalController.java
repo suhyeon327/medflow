@@ -7,7 +7,8 @@ import com.medflow.hospital.dto.request.AdminHospitalUpdateRequest;
 import com.medflow.hospital.dto.response.AdminHospitalDeleteResponse;
 import com.medflow.hospital.dto.response.AdminHospitalPageResponse;
 import com.medflow.hospital.service.AdminHospitalService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
+import com.medflow.common.openapi.ApiSort;
 import com.medflow.common.exception.ErrorCode;
 import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,6 +61,7 @@ public class AdminHospitalController {
 
     // 병원 관리 목록 조회
     @Operation(summary = "병원 관리 목록 조회", description = "병원 목록을 페이지 단위로 조회합니다. 기본 정렬은 최근 등록순입니다.")
+    @ApiSort(rejectsUnknownProperty = true, description = "Hospital 엔티티 속성명으로 정렬합니다(형식: property,(asc|desc), 여러 개 지정 가능). 지정하지 않으면 createdAt,DESC입니다. 존재하지 않는 속성이면 400을 반환합니다.")
     @GetMapping
     public ApiResponse<AdminHospitalPageResponse> getHospitals(
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable

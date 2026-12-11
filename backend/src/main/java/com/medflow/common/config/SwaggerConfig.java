@@ -1,7 +1,11 @@
 package com.medflow.common.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JavaType;
 import com.medflow.common.exception.ErrorCode;
+import com.medflow.common.openapi.ApiErrorCodes;
+import com.medflow.common.openapi.ApiSort;
+import com.medflow.common.response.ApiResponse;
 import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverter;
 import io.swagger.v3.core.converter.ModelConverterContext;
@@ -40,6 +44,7 @@ import org.springframework.web.method.HandlerMethod;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -57,17 +62,30 @@ public class SwaggerConfig {
     private static final String SCHEMA_REF_PREFIX = "#/components/schemas/";
     private static final String ERROR_RESPONSE_SCHEMA = "ErrorApiResponse";
     private static final String VALIDATION_ERROR_CODE = "VALIDATION_ERROR";
+    private static final String UNSUPPORTED_MEDIA_TYPE_CODE = "UNSUPPORTED_MEDIA_TYPE";
+    private static final String SORT_PARAMETER = "sort";
     private static final String EXAMPLE_TIMESTAMP = "2026-12-09T10:00:00";
     // Hibernate Validator 기본 메시지 번들 (메시지를 지정하지 않은 제약 조건이 사용하는 메시지)
     private static final String DEFAULT_VALIDATION_MESSAGES = "org.hibernate.validator.ValidationMessages";
     private static final ParameterNameDiscoverer PARAMETER_NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 
     // LocalTime 형식 표시: 기본 Jackson 설정으로 응답은 HH:mm:ss로 직렬화되고, 요청은 HH:mm과 HH:mm:ss를 모두 받음
+    // LocalDateTime 형식 표시: 시간대 정보 없이 직렬화되므로 오프셋이 필수인 date-time(RFC 3339) 대신 실제 형식을 표시
     static {
         SpringDocUtils.getConfig().replaceWithSchema(LocalTime.class, new StringSchema()
                 .pattern("^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$")
                 .example("09:00:00")
                 .description("시각(HH:mm:ss). 요청 시 HH:mm도 허용"));
+        SpringDocUtils.getConfig().replaceWithSchema(LocalDateTime.class, localDateTimeSchema());
+    }
+
+    // 기본 Jackson 설정 기준: 응답은 yyyy-MM-ddTHH:mm:ss에 0이 아닌 소수점 이하 초가 붙고,
+    // 요청은 초와 소수점 이하 초를 생략할 수 있으며 +09:00 같은 오프셋은 400(요청 본문 형식 오류)으로 거부됨
+    private static StringSchema localDateTimeSchema() {
+        return (StringSchema) new StringSchema()
+                .pattern("^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d{1,9})?)?$")
+                .example(EXAMPLE_TIMESTAMP)
+                .description("날짜·시각(yyyy-MM-ddTHH:mm:ss), 시간대 정보 없음. 응답에는 소수점 이하 초가 붙을 수 있고, 요청 시 초 생략 가능");
     }
 
     @Bean
@@ -90,14 +108,16 @@ public class SwaggerConfig {
                 .description("실패 응답 공통 구조")
                 .addProperty("success", new BooleanSchema().example(false))
                 .addProperty("error", new Schema<>().$ref(SCHEMA_REF_PREFIX + "ErrorResponse"))
-                .addProperty("timestamp", new StringSchema().format("date-time"))
+                .addProperty("timestamp", localDateTimeSchema())
                 .required(List.of("success", "error", "timestamp"));
     }
 
     // 실제 예외 처리 코드(GlobalExceptionHandler, Security 핸들러)를 기준으로 API별 오류 응답을 추가
     // - 400: @Valid @RequestBody 검증 실패, 요청 본문 형식 오류, 문자열이 아닌 Path Variable·Query Parameter 타입 불일치
+    // - 400(sort): @ApiSort(rejectsUnknownProperty = true)인 API에서 존재하지 않는 정렬 속성 지정
     // - 401: 인증이 필요한 API(공개 API는 @SecurityRequirements()로 보안 요구사항을 비움)
     // - 403: @PreAuthorize가 적용된 API
+    // - 415: @RequestBody가 있는 API에 지원하지 않는 Content-Type으로 요청
     // - 그 외: @ApiErrorCodes에 명시한 ErrorCode
     // 같은 상태 코드를 직접 선언한 API는 직접 선언한 내용을 유지함
     @Bean
@@ -106,6 +126,7 @@ public class SwaggerConfig {
             Map<Integer, Map<String, Example>> examplesByStatus = new TreeMap<>();
 
             addRequestErrors(examplesByStatus, handlerMethod);
+            applySort(operation, examplesByStatus, handlerMethod);
 
             if (requiresAuthentication(operation)) {
                 addErrorCode(examplesByStatus, ErrorCode.AUTH_UNAUTHORIZED);
@@ -151,6 +172,10 @@ public class SwaggerConfig {
                 addExample(examplesByStatus, 400, "INVALID_BODY",
                         "요청 본문 누락 또는 JSON 형식·값 변환 오류",
                         VALIDATION_ERROR_CODE, "요청 본문 형식이 올바르지 않습니다.");
+                // HttpMediaTypeNotSupportedException: 본문을 읽을 수 없는 Content-Type
+                addExample(examplesByStatus, 415, UNSUPPORTED_MEDIA_TYPE_CODE,
+                        "지원하지 않는 Content-Type",
+                        UNSUPPORTED_MEDIA_TYPE_CODE, "지원하지 않는 Content-Type입니다.");
                 continue;
             }
 
@@ -161,6 +186,29 @@ public class SwaggerConfig {
                         name + " 값의 타입이 올바르지 않음",
                         VALIDATION_ERROR_CODE, "Invalid request parameter: " + name);
             }
+        }
+    }
+
+    // @ApiSort에 명시한 실제 정렬 처리 방식을 sort 파라미터 설명과 400 오류에 반영
+    private void applySort(
+            Operation operation,
+            Map<Integer, Map<String, Example>> examplesByStatus,
+            HandlerMethod handlerMethod
+    ) {
+        ApiSort apiSort = handlerMethod.getMethodAnnotation(ApiSort.class);
+        if (apiSort == null) {
+            return;
+        }
+        if (operation.getParameters() != null) {
+            operation.getParameters().stream()
+                    .filter(parameter -> SORT_PARAMETER.equals(parameter.getName()) && "query".equals(parameter.getIn()))
+                    .forEach(parameter -> parameter.setDescription(apiSort.description()));
+        }
+        if (apiSort.rejectsUnknownProperty()) {
+            // PropertyReferenceException, InvalidDataAccessApiUsageException(UnknownPathException)
+            addExample(examplesByStatus, 400, "INVALID_PARAMETER_" + SORT_PARAMETER,
+                    "sort에 존재하지 않는 속성을 지정함",
+                    VALIDATION_ERROR_CODE, "Invalid request parameter: " + SORT_PARAMETER);
         }
     }
 
@@ -263,6 +311,7 @@ public class SwaggerConfig {
 
     // @NotBlank 필드를 문서에 반영: @Size(max)를 함께 쓰면 minLength가 0으로 생성되므로
     // 모델 스키마가 완성된 뒤 minLength 1, 공백이 아닌 문자 1개 이상(pattern)으로 보정
+    // nullable enum과 성공 응답 래퍼(ApiResponse<T>) 스키마도 같은 시점에 보정
     @Bean
     public ModelConverter notBlankModelConverter() {
         return new ModelConverter() {
@@ -277,11 +326,27 @@ public class SwaggerConfig {
                     return null;
                 }
                 Schema<?> model = findModel(resolved, context);
-                applyNotBlank(model, Json.mapper().constructType(type.getType()).getRawClass());
+                JavaType javaType = Json.mapper().constructType(type.getType());
+                applyNotBlank(model, javaType.getRawClass());
                 applyNullableEnum(model);
+                applySuccessWrapper(model, javaType);
                 return resolved;
             }
         };
+    }
+
+    // ApiResponse<T> 스키마는 성공 응답에만 쓰이므로(실패 응답은 ErrorApiResponse) 실제 성공 응답 구조로 보정
+    // - ApiResponse.success()는 error가 null이라 @JsonInclude(NON_NULL)로 항상 생략됨
+    // - ApiResponse<Void>는 data도 null이라 항상 생략됨
+    private void applySuccessWrapper(Schema<?> model, JavaType javaType) {
+        if (model == null || model.getProperties() == null || javaType.getRawClass() != ApiResponse.class) {
+            return;
+        }
+        model.getProperties().remove("error");
+        JavaType dataType = javaType.containedType(0);
+        if (dataType != null && dataType.getRawClass() == Void.class) {
+            model.getProperties().remove("data");
+        }
     }
 
     // 참조($ref)로 반환된 경우 등록된 모델 스키마를 찾음

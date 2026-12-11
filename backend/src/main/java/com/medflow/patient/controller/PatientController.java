@@ -5,7 +5,7 @@ import com.medflow.common.response.ApiResponse;
 import com.medflow.patient.dto.request.PatientUpdateRequest;
 import com.medflow.patient.dto.response.PatientResponse;
 import com.medflow.patient.service.PatientService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -7,7 +7,7 @@ import com.medflow.auth.dto.response.TokenResponse;
 import com.medflow.auth.service.AuthService;
 import com.medflow.common.response.ApiResponse;
 import com.medflow.security.principal.UserPrincipal;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.Operation;

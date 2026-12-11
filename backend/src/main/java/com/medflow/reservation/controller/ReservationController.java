@@ -10,7 +10,8 @@ import com.medflow.reservation.entity.ReservationPeriod;
 import com.medflow.reservation.dto.response.ReservationCancelResponse;
 import com.medflow.reservation.dto.response.ReservationCreateResponse;
 import com.medflow.reservation.service.ReservationService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
+import com.medflow.common.openapi.ApiSort;
 import com.medflow.common.exception.ErrorCode;
 import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,6 +62,7 @@ public class ReservationController {
     // 환자 예약 내역 조회
     @Operation(summary = "내 예약 목록 조회", description = "본인의 예약을 상태, 날짜, 병원, 의사, 기간(UPCOMING·TODAY·PAST) 조건으로 페이지 조회합니다. 작성한 문진이 있으면 문진 ID를 함께 반환합니다.")
     @ApiErrorCodes({ErrorCode.PATIENT_NOT_FOUND})
+    @ApiSort(rejectsUnknownProperty = false, description = "정렬 조건은 적용되지 않습니다. period가 PAST이면 예약 날짜·시작 시간 내림차순, UPCOMING이면 예약 날짜·시작 시간 오름차순, 그 외에는 예약 날짜 내림차순·시작 시간 오름차순으로 정렬합니다.")
     @GetMapping("/patient")
     public ApiResponse<PatientReservationPageResponse> getPatientReservations(
             @AuthenticationPrincipal UserPrincipal userPrincipal,

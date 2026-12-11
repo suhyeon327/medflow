@@ -8,7 +8,7 @@ import com.medflow.doctor.dto.response.DoctorProfileResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleDeleteResponse;
 import com.medflow.doctor.dto.response.DoctorScheduleResponse;
 import com.medflow.doctor.service.DoctorService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

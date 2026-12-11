@@ -1,5 +1,6 @@
 package com.medflow.reservation.controller;
 
+import com.medflow.common.openapi.ApiSort;
 import com.medflow.common.response.ApiResponse;
 import com.medflow.reservation.dto.response.AdminReservationPageResponse;
 import com.medflow.reservation.entity.ReservationStatus;
@@ -30,6 +31,7 @@ public class AdminReservationController {
 
     // 관리자 전체 예약 조회 및 검색
     @Operation(summary = "전체 예약 조회 및 검색", description = "전체 예약을 병원, 의사, 환자, 날짜, 상태 조건으로 페이지 조회합니다. 기본 정렬은 예약 날짜 내림차순, 시작 시간 오름차순입니다.")
+    @ApiSort(rejectsUnknownProperty = false, description = "지원 속성: reservationDate, startTime, reservationStatus, createdAt (형식: property,(asc|desc)). 그 외 속성은 무시됩니다. 적용할 정렬이 없으면 reservationDate 내림차순, startTime 오름차순으로 정렬합니다.")
     @GetMapping
     public ApiResponse<AdminReservationPageResponse> searchReservations(
             @RequestParam(required = false) Long hospitalId,

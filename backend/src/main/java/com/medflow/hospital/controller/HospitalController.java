@@ -6,7 +6,8 @@ import com.medflow.hospital.dto.response.HospitalDetailResponse;
 import com.medflow.hospital.dto.response.HospitalPageResponse;
 import com.medflow.hospital.dto.response.HospitalSummaryResponse;
 import com.medflow.hospital.service.HospitalService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
+import com.medflow.common.openapi.ApiSort;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import org.springdoc.core.annotations.ParameterObject;
@@ -29,7 +30,8 @@ public class HospitalController {
     private final HospitalService hospitalService;
 
     // 병원 목록 조회
-    @Operation(summary = "병원 목록 및 검색", description = "병원명, 주소를 하나의 검색어로 검색합니다.")
+    @Operation(summary = "병원 목록 및 검색", description = "운영 중인 병원을 병원명 오름차순으로 페이지 조회합니다. 검색어(keyword)를 지정하면 병원명 또는 주소에 검색어가 포함된 병원만 조회합니다(대소문자 무시, 앞뒤 공백 제거).")
+    @ApiSort(rejectsUnknownProperty = true, description = "병원명 오름차순이 항상 먼저 적용되고, 지정한 정렬은 그 다음 기준으로 적용됩니다. Hospital 엔티티 속성명으로 지정합니다(형식: property,(asc|desc)). 존재하지 않는 속성이면 400을 반환합니다.")
     @GetMapping
     public ApiResponse<HospitalPageResponse> getHospitals(
             @RequestParam(required = false) String keyword,

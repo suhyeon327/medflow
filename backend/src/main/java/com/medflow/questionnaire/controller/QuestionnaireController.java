@@ -10,7 +10,7 @@ import com.medflow.questionnaire.dto.response.QuestionnaireResponse;
 import com.medflow.questionnaire.dto.response.QuestionnaireUpdateResponse;
 import com.medflow.questionnaire.service.QuestionnaireService;
 import com.medflow.questionnaire.service.QuestionnaireAnalysisService;
-import com.medflow.common.config.ApiErrorCodes;
+import com.medflow.common.openapi.ApiErrorCodes;
 import com.medflow.common.exception.ErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
