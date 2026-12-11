@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.security.Key;
 import java.util.Date;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component   // Spring Bean으로 관리
@@ -47,6 +48,7 @@ public class JwtTokenGenerator {
 
         // Refresh Token 생성
         String refreshToken = Jwts.builder()
+                .setId(UUID.randomUUID().toString())   // 고유 ID(jti), 같은 초에 발급해도 토큰이 겹치지 않도록 함
                 .setExpiration(new Date(now + 1209600000))   // 14일 = 1209600000
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();

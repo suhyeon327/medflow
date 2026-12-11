@@ -47,6 +47,25 @@ class JwtTokenGeneratorTest {
         assertThat(refreshClaims.getExpiration()).isAfter(accessClaims.getExpiration());
     }
 
+    // 같은 초에 여러 사용자가 로그인해도 refresh token은 서로 달라야 한다 (DB 유니크 제약)
+    @Test
+    void createToken_issuesUniqueRefreshTokensWithinSameSecond() {
+        UsernamePasswordAuthenticationToken patient =
+                new UsernamePasswordAuthenticationToken(
+                        "patient@example.com", "", List.of(new SimpleGrantedAuthority("ROLE_PATIENT")));
+        UsernamePasswordAuthenticationToken doctor =
+                new UsernamePasswordAuthenticationToken(
+                        "doctor@example.com", "", List.of(new SimpleGrantedAuthority("ROLE_DOCTOR")));
+
+        TokenResponse first = jwtTokenGenerator.createToken(patient);
+        TokenResponse second = jwtTokenGenerator.createToken(doctor);
+        TokenResponse third = jwtTokenGenerator.createToken(patient);
+
+        assertThat(List.of(first.refreshToken(), second.refreshToken(), third.refreshToken()))
+                .doesNotHaveDuplicates();
+        assertThat(parse(first.refreshToken()).getId()).isNotBlank();
+    }
+
     private Claims parse(String token) {
         Key key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(SECRET));
         return Jwts.parserBuilder()
