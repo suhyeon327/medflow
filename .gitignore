@@ -4,7 +4,6 @@
 !.env.example
 
 # 생성 파일
-/docs/
 /output/
 
 # 로컬 환경 실행 스크립트
